@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Markdown from 'react-markdown'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { LogIn, LogOut, Paperclip, Pencil, Plus, Trash2 } from 'lucide-react'
+import { LogIn, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ADMIN_EMAIL, auth, googleProvider, isFirebaseConfigured } from '../lib/firebase'
 import {
   deleteContactMessage,
@@ -14,7 +14,6 @@ import {
   saveNote,
   savePost,
   saveResumeUrl,
-  uploadResumeFile,
 } from '../lib/firebaseService'
 import { profile } from '../data/profile'
 
@@ -36,7 +35,6 @@ const EMPTY_POST = {
 const EMPTY_NOTE = {
   title: '',
   content: '',
-  attachments: [],
 }
 
 export default function Admin() {
@@ -50,7 +48,6 @@ export default function Admin() {
   const [editingNoteId, setEditingNoteId] = useState(null)
   const [form, setForm] = useState(EMPTY_POST)
   const [noteForm, setNoteForm] = useState(EMPTY_NOTE)
-  const [noteFiles, setNoteFiles] = useState([])
   const [savingNote, setSavingNote] = useState(false)
   const [resumeUrl, setResumeUrl] = useState(profile.resumeUrl)
   const [savingResume, setSavingResume] = useState(false)
@@ -207,9 +204,8 @@ export default function Admin() {
     setFeedback('')
     setSavingNote(true)
     try {
-      await saveNote(noteForm, noteFiles, editingNoteId)
+      await saveNote(noteForm, editingNoteId)
       setNoteForm(EMPTY_NOTE)
-      setNoteFiles([])
       setEditingNoteId(null)
       setFeedback('Note saved.')
       await loadData()
@@ -225,9 +221,7 @@ export default function Admin() {
     setNoteForm({
       title: note.title || '',
       content: note.content || '',
-      attachments: note.attachments || [],
     })
-    setNoteFiles([])
   }
 
   return (
@@ -461,7 +455,6 @@ export default function Admin() {
                   onClick={() => {
                     setEditingNoteId(null)
                     setNoteForm(EMPTY_NOTE)
-                    setNoteFiles([])
                   }}
                   className="text-xs text-muted hover:text-ink cursor-pointer"
                 >
@@ -485,22 +478,7 @@ export default function Admin() {
               className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <label className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink cursor-pointer">
-                <Paperclip className="w-4 h-4 text-accent" />
-                <span>
-                  {noteFiles.length > 0
-                    ? `${noteFiles.length} file(s) selected`
-                    : 'Attach files (max 10 MB each)'}
-                </span>
-                <input
-                  type="file"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => setNoteFiles(Array.from(e.target.files || []))}
-                />
-              </label>
-
+            <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={savingNote}
@@ -547,22 +525,6 @@ export default function Admin() {
                       {note.content}
                     </p>
                   )}
-                  {note.attachments?.length > 0 && (
-                    <div className="flex flex-wrap gap-3 pt-2 border-t border-rule">
-                      {note.attachments.map((att) => (
-                        <a
-                          key={att.path}
-                          href={att.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-mono text-accent link-underline"
-                        >
-                          <Paperclip className="w-3 h-3" />
-                          {att.name}
-                        </a>
-                      ))}
-                    </div>
-                  )}
                 </div>
               ))
             )}
@@ -603,10 +565,11 @@ export default function Admin() {
       {tab === 'resume' && (
         <div className="rounded-xl border border-rule bg-surface/60 p-6 space-y-5 max-w-2xl">
           <div>
-            <h2 className="font-display text-lg font-semibold text-ink">Resume PDF</h2>
+            <h2 className="font-display text-lg font-semibold text-ink">Resume PDF URL</h2>
             <p className="text-sm text-muted mt-1">
-              Paste a hosted PDF URL (works on Spark free tier) or upload a PDF to Firebase Storage
-              (requires Blaze plan).
+              Set a hosted PDF URL (Google Drive, GitHub Release, or{' '}
+              <code className="font-mono">/Saarthak_Gupta_Resume.pdf</code>) to update the Download
+              Resume button site-wide.
             </p>
           </div>
 
@@ -642,29 +605,6 @@ export default function Admin() {
               >
                 {savingResume ? 'Saving...' : 'Save URL'}
               </button>
-              <label className="px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer">
-                Upload PDF to Storage
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    setSavingResume(true)
-                    setFeedback('')
-                    try {
-                      const url = await uploadResumeFile(file)
-                      setResumeUrl(url)
-                      setFeedback('Resume PDF uploaded and updated.')
-                    } catch (err) {
-                      setFeedback(err.message)
-                    } finally {
-                      setSavingResume(false)
-                    }
-                  }}
-                />
-              </label>
               <a
                 href={resumeUrl}
                 target="_blank"

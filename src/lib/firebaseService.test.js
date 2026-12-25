@@ -117,14 +117,13 @@ describe('firebaseService', () => {
     expect(mockSetDoc).toHaveBeenCalledTimes(2)
   })
 
-  it('saves, fetches, and deletes private notes with attachments', async () => {
-    const file = new File(['data'], 'doc.pdf', { type: 'application/pdf' })
-    const id = await saveNote({ title: 'Note', content: 'Body' }, [file])
+  it('saves, fetches, and deletes private notes', async () => {
+    const id = await saveNote({ title: 'Note', content: 'Body' })
     expect(id).toBe('new-id')
-    expect(mockUploadBytes).toHaveBeenCalled()
+    await saveNote({ title: 'Note 2', content: 'Updated' }, 'n1')
+    expect(mockUpdateDoc).toHaveBeenCalled()
     expect(await fetchNotes()).toHaveLength(1)
-    await deleteNote({ id: 'n1', attachments: [{ path: 'notes/n1/doc.pdf' }] })
-    expect(mockDeleteObject).toHaveBeenCalled()
+    await deleteNote({ id: 'n1' })
     expect(mockDeleteDoc).toHaveBeenCalledWith('notes/n1')
   })
 
