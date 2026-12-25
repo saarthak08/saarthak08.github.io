@@ -15,8 +15,8 @@ export default function Blog() {
             Blog
           </h1>
           <p className="mt-2 text-zinc-600 dark:text-zinc-400 max-w-2xl">
-            Notes on backend architecture, Spring Boot, distributed systems, and engineering
-            lessons learned along the way.
+            Notes on backend architecture, Spring Boot, distributed systems, and engineering lessons
+            learned along the way.
           </p>
         </div>
 
@@ -114,7 +114,9 @@ export default function Blog() {
             <PenLine className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">More posts coming soon</h3>
+            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
+              More posts coming soon
+            </h3>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
               Planning future write-ups on Temporal workflows, distributed tracing, and PostgreSQL
               partitioning. Adding a new post is as simple as appending an entry to{' '}

@@ -11,13 +11,12 @@ export const profile = {
     'Building durable distributed workflow platforms, fintech backends, and observability tooling — with a knack for shipping full-stack and cross-platform apps.',
   bio: [
     "I'm a Software Engineer with 5+ years of experience building and scaling production systems in the fintech domain. At Addepar, I focus on Java backend architecture, Temporal-backed workflow orchestration, distributed tracing, and AI-accelerated product engineering.",
-    "Outside of core backend systems, I enjoy shipping end-to-end tools across React, Flutter, and native Android — including a published multi-platform research calculator for Himalayan rock slope stability and an Android app with 15,000+ Play Store downloads.",
+    'Outside of core backend systems, I enjoy shipping end-to-end tools across React, Flutter, and native Android — including a published multi-platform research calculator for Himalayan rock slope stability and an Android app with 15,000+ Play Store downloads.',
   ],
   socials: {
     github: 'https://github.com/saarthak08',
     linkedin: 'https://www.linkedin.com/in/saarthak-gupta-a3705717a',
-    scholar:
-      'https://scholar.google.com/citations?view_op=list_works&hl=en&user=xuv3xywAAAAJ',
+    scholar: 'https://scholar.google.com/citations?view_op=list_works&hl=en&user=xuv3xywAAAAJ',
     devto: 'https://dev.to/saarthak08',
   },
   highlights: [
@@ -169,8 +168,7 @@ export const profile = {
     },
   ],
   education: {
-    institution:
-      'Zakir Husain College of Engineering & Technology, Aligarh Muslim University',
+    institution: 'Zakir Husain College of Engineering & Technology, Aligarh Muslim University',
     degree: 'Bachelor of Technology in Computer Engineering',
     period: 'August 2017 – June 2021',
   },
@@ -282,8 +280,7 @@ export const profile = {
       citation: '43(8), 462 · 2025',
       summary:
         'Introduces the open-source Q-slope Calculator — a multi-platform Flutter application that automates modified Q-slope stability assessments with SMR-based orientation factors, batch processing, and Excel export. Validated on 24 rock slopes along NH-7 between Karnaprayag and Joshimath in the Lesser Himalayas.',
-      scholarUrl:
-        'https://scholar.google.com/citations?view_op=list_works&hl=en&user=xuv3xywAAAAJ',
+      scholarUrl: 'https://scholar.google.com/citations?view_op=list_works&hl=en&user=xuv3xywAAAAJ',
       codeUrl: 'https://github.com/saarthak08/q-slope-calculator',
       demoUrl: 'https://saarthak08.github.io/q-slope-calculator/',
     },
