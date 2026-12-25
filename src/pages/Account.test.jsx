@@ -8,6 +8,7 @@ const mockGoogle = vi.fn().mockResolvedValue(undefined)
 const mockSignOut = vi.fn().mockResolvedValue(undefined)
 
 vi.mock('../lib/firebase', () => ({
+  ADMIN_EMAIL: 'saarthakgupta08@gmail.com',
   auth: {},
   googleProvider: {},
   isFirebaseConfigured: true,
