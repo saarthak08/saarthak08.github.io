@@ -47,7 +47,7 @@ describe('Portfolio App', () => {
     expect(
       screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
-    expect(document.title).toBe('Writing — Saarthak Gupta')
+    expect(document.title).toBe('Blog — Saarthak Gupta')
   })
 
   it('filters projects by category', () => {

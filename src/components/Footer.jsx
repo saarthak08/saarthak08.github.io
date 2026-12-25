@@ -42,8 +42,8 @@ export default function Footer() {
           </a>
         </div>
 
-        <p className="font-mono text-xs text-subtle">
-          {profile.location} · {new Date().getFullYear()}
+        <p className="text-xs text-subtle">
+          © {new Date().getFullYear()} {profile.name}
         </p>
       </div>
     </footer>
