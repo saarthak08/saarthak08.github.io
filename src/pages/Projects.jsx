@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ArrowUpRight } from 'lucide-react'
 import ProjectCard from '../components/ProjectCard'
 import { profile } from '../data/profile'
@@ -6,6 +7,7 @@ import { profile } from '../data/profile'
 const CATEGORIES = ['All', 'Mobile & Research', 'Full-Stack', 'Backend', 'Blockchain']
 
 export default function Projects() {
+  const { t } = useTranslation()
   const [active, setActive] = useState('All')
 
   const filtered =
@@ -18,12 +20,12 @@ export default function Projects() {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
-            Open Source &amp; Apps
+            {t('projects.eyebrow')}
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">Projects</h1>
-          <p className="mt-3 text-base text-muted max-w-2xl">
-            Published apps, research tools, and open-source backend and full-stack projects.
-          </p>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">
+            {t('projects.title')}
+          </h1>
+          <p className="mt-3 text-base text-muted max-w-2xl">{t('projects.subtitle')}</p>
         </div>
         <a
           href={profile.socials.github}
@@ -31,7 +33,7 @@ export default function Projects() {
           rel="noreferrer"
           className="text-sm font-medium text-accent hover:underline inline-flex items-center gap-1 shrink-0"
         >
-          Browse all on GitHub
+          {t('projects.browseGithub')}
           <ArrowUpRight className="w-4 h-4" />
         </a>
       </header>
@@ -50,7 +52,7 @@ export default function Projects() {
                   : 'border border-rule text-muted hover:text-ink hover:bg-surface'
               }`}
             >
-              {category}
+              {t(`projects.categories.${category}`)}
             </button>
           )
         })}
