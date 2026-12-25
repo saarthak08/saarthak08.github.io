@@ -31,9 +31,9 @@ const ROUTE_META = {
       'Open-source projects and published apps by Saarthak Gupta, including Q-slope Calculator and Movies Index on Google Play.',
   },
   blog: {
-    title: 'Blog — Saarthak Gupta',
+    title: 'Posts — Saarthak Gupta',
     description:
-      'Technical articles by Saarthak Gupta on Spring Boot, Java, distributed systems, and backend architecture.',
+      'Posts, notes, and updates by Saarthak Gupta on Spring Boot, Java, distributed systems, and backend engineering.',
   },
   publications: {
     title: 'Research & Awards — Saarthak Gupta',
@@ -51,6 +51,7 @@ const ROUTE_META = {
 
 function parseHash() {
   const raw = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase()
+  if (raw === 'posts') return 'blog'
   return VALID_ROUTES.includes(raw) ? raw : 'home'
 }
 
