@@ -11,6 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string
   readonly VITE_ADMIN_EMAIL?: string
   readonly VITE_WEB3FORMS_ACCESS_KEY?: string
+  readonly VITE_FIREBASE_APPCHECK_SITE_KEY?: string
 }
 
 interface ImportMeta {

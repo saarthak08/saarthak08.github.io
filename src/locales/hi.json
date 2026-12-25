@@ -3,7 +3,7 @@
     "home": "होम",
     "experience": "अनुभव",
     "projects": "प्रोजेक्ट्स",
-    "blog": "पोस्ट्स",
+    "posts": "पोस्ट्स",
     "publications": "शोध",
     "account": "अकाउंट",
     "signIn": "साइन इन",
@@ -18,7 +18,7 @@
     "bioExtraMiddle": "(Flutter और Android के लिए प्रकाशित रिसर्च टूल) और",
     "bioExtraSuffix": "(Google Play पर 15,000+ डाउनलोड्स)।",
     "viewProjects": "प्रोजेक्ट्स देखें",
-    "readBlog": "पोस्ट्स देखें",
+    "readPosts": "पोस्ट्स देखें",
     "selectedWork": "प्रमुख कार्य",
     "featuredProjects": "विशेष प्रोजेक्ट्स",
     "allProjects": "सभी प्रोजेक्ट्स →",
@@ -51,7 +51,7 @@
       "Blockchain": "ब्लॉकचेन"
     }
   },
-  "blog": {
+  "posts": {
     "eyebrow": "पोस्ट्स",
     "title": "पोस्ट्स",
     "subtitle": "बैकएंड आर्किटेक्चर, डिस्ट्रीब्यूटेड सिस्टम, अपडेट्स और इंजीनियरिंग अनुभवों पर लेख व विचार।",

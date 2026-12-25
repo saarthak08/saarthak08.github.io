@@ -54,17 +54,17 @@ export default function Home() {
 
           <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
             <a
-              href="#/projects"
+              href="/projects"
               className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold"
             >
               {t('home.viewProjects')}
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
-              href="#/posts"
+              href="/posts"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface transition-colors"
             >
-              {t('home.readBlog')}
+              {t('home.readPosts')}
             </a>
           </div>
 
@@ -138,7 +138,7 @@ export default function Home() {
               {t('home.featuredProjects')}
             </h2>
           </div>
-          <a href="#/projects" className="text-sm font-medium text-accent hover:underline shrink-0">
+          <a href="/projects" className="text-sm font-medium text-accent hover:underline shrink-0">
             {t('home.allProjects')}
           </a>
         </div>
@@ -155,7 +155,7 @@ export default function Home() {
         <div className="lg:col-span-7">
           <div className="flex items-baseline justify-between mb-5">
             <h2 className="font-display text-2xl font-bold text-ink">{t('home.experience')}</h2>
-            <a href="#/experience" className="text-sm font-medium text-accent hover:underline">
+            <a href="/experience" className="text-sm font-medium text-accent hover:underline">
               {t('home.fullTimeline')}
             </a>
           </div>
@@ -193,7 +193,7 @@ export default function Home() {
       {/* Writing & Research */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-rule pt-14">
         <a
-          href="#/posts"
+          href="/posts"
           className="group rounded-xl border border-rule bg-surface/60 p-6 hover:border-[var(--accent)] transition-colors flex flex-col justify-between"
         >
           <div>
@@ -209,7 +209,7 @@ export default function Home() {
         </a>
 
         <a
-          href="#/publications"
+          href="/publications"
           className="group rounded-xl border border-rule bg-surface/60 p-6 hover:border-[var(--accent)] transition-colors flex flex-col justify-between"
         >
           <div>

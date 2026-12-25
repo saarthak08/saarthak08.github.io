@@ -39,7 +39,7 @@ export interface PostStats {
   likes: number
 }
 
-export interface BlogComment {
+export interface PostComment {
   id: string
   slug: string
   uid: string
