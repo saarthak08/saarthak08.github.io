@@ -40,7 +40,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-rule bg-page/90 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
         <a
           href="#/"
           className="font-display text-lg font-bold tracking-tight text-ink hover:text-accent transition-colors"
@@ -123,38 +123,42 @@ export default function Navbar({ route, theme, onToggleTheme }) {
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-rule bg-page px-6 py-4 space-y-2">
-          {NAV_ITEMS.map((item) => {
-            const active = route === item.id
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={`block py-2 text-sm ${
-                  active ? 'text-accent font-semibold' : 'text-muted hover:text-ink'
-                }`}
-              >
-                {t(item.key)}
-              </a>
-            )
-          })}
-          <a
-            href="#/account"
-            onClick={() => setOpen(false)}
-            className="block py-2 text-sm text-muted hover:text-ink"
-          >
-            {user ? t('nav.account') : t('nav.signIn')}
-          </a>
-          <a
-            href={resumeUrl}
-            download="Saarthak_Gupta_Resume.pdf"
-            onClick={() => setOpen(false)}
-            className="inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-accent"
-          >
-            <Download className="w-4 h-4" />
-            {t('nav.downloadResume')}
-          </a>
+        <div className="md:hidden border-t border-rule bg-page px-4 py-3 divide-y divide-[var(--rule)]">
+          <div className="space-y-1 pb-2">
+            {NAV_ITEMS.map((item) => {
+              const active = route === item.id
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={`block py-2.5 px-2 rounded-lg text-sm ${
+                    active ? 'text-accent font-semibold bg-surface' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {t(item.key)}
+                </a>
+              )
+            })}
+          </div>
+          <div className="pt-2 space-y-1">
+            <a
+              href="#/account"
+              onClick={() => setOpen(false)}
+              className="block py-2.5 px-2 rounded-lg text-sm text-muted hover:text-ink"
+            >
+              {user ? `${t('nav.account')} (${user.email})` : t('nav.signIn')}
+            </a>
+            <a
+              href={resumeUrl}
+              download="Saarthak_Gupta_Resume.pdf"
+              onClick={() => setOpen(false)}
+              className="inline-flex items-center gap-1.5 py-2.5 px-2 text-sm font-medium text-accent"
+            >
+              <Download className="w-4 h-4" />
+              {t('nav.downloadResume')}
+            </a>
+          </div>
         </div>
       )}
     </header>
