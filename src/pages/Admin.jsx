@@ -59,7 +59,7 @@ export default function Admin() {
     })
   }, [])
 
-  const isAdmin = Boolean(user && user.email === ADMIN_EMAIL)
+  const isAdmin = Boolean(user && user.emailVerified && user.email === ADMIN_EMAIL)
 
   const loadData = async () => {
     const [allPosts, allMessages, allNotes] = await Promise.all([
