@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Smartphone } from 'lucide-react'
 import { profile } from '../data/profile'
 
 const CATEGORIES = ['All', 'Mobile & Research', 'Full-Stack', 'Backend', 'Blockchain']
@@ -16,23 +16,26 @@ export default function Projects() {
     <div className="pt-14 sm:pt-20">
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle mb-3">
-            Open Source
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
+            Open Source &amp; Apps
           </p>
-          <h1 className="font-serif-display text-4xl sm:text-5xl text-ink">Projects</h1>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">Projects</h1>
+          <p className="mt-3 text-base text-muted max-w-2xl">
+            Published apps, research tools, and open-source backend and full-stack projects.
+          </p>
         </div>
         <a
           href={profile.socials.github}
           target="_blank"
           rel="noreferrer"
-          className="text-[13px] text-muted link-underline inline-flex items-center gap-0.5 shrink-0"
+          className="text-sm font-medium text-accent hover:underline inline-flex items-center gap-1 shrink-0"
         >
-          Browse GitHub
-          <ArrowUpRight className="w-3.5 h-3.5" />
+          Browse all on GitHub
+          <ArrowUpRight className="w-4 h-4" />
         </a>
       </header>
 
-      <div className="mt-8 flex flex-wrap gap-5 border-b border-rule">
+      <div className="mt-8 flex flex-wrap gap-2 border-b border-rule pb-5">
         {CATEGORIES.map((category) => {
           const isActive = active === category
           return (
@@ -40,40 +43,44 @@ export default function Projects() {
               key={category}
               type="button"
               onClick={() => setActive(category)}
-              className={`relative pb-3 text-[13px] transition-colors cursor-pointer ${
-                isActive ? 'text-ink font-medium' : 'text-muted hover:text-ink'
+              className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                isActive
+                  ? 'text-white'
+                  : 'border border-rule text-muted hover:text-ink hover:bg-surface'
               }`}
+              style={isActive ? { backgroundColor: '#2563eb' } : undefined}
             >
               {category}
-              {isActive && (
-                <span
-                  className="absolute left-0 right-0 -bottom-[1px] h-[1.5px]"
-                  style={{ backgroundColor: 'var(--accent)' }}
-                />
-              )}
             </button>
           )
         })}
       </div>
 
-      <div className="divide-y divide-[var(--rule)]">
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filtered.map((project) => (
-          <article key={project.name} className="py-7">
-            <div className="flex items-baseline justify-between gap-4">
-              <div className="flex flex-wrap items-baseline gap-2.5">
-                <h2 className="text-[17px] font-medium text-ink">{project.title}</h2>
-                <span className="font-mono text-[11px] text-subtle">
-                  {project.category}
-                  {project.stars > 0 ? ` · ${project.stars}★` : ''}
-                </span>
+          <article
+            key={project.name}
+            className="rounded-xl border border-rule bg-surface/60 p-6 flex flex-col justify-between transition-colors hover:border-[var(--accent)]"
+          >
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-mono text-xs text-accent">{project.category}</span>
+                {project.stars > 0 && (
+                  <span className="font-mono text-xs text-subtle">{project.stars}★</span>
+                )}
               </div>
+              <h2 className="mt-2 font-display text-xl font-semibold text-ink">{project.title}</h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted">{project.description}</p>
+            </div>
 
-              <div className="flex items-center gap-4 text-[13px] shrink-0">
+            <div className="mt-5 pt-4 border-t border-rule space-y-3">
+              <p className="font-mono text-xs text-subtle">{project.tech.join(' · ')}</p>
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
                 <a
                   href={project.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="link-underline text-muted"
+                  className="link-underline text-ink"
                 >
                   Source
                 </a>
@@ -82,19 +89,24 @@ export default function Projects() {
                     href={project.demo}
                     target="_blank"
                     rel="noreferrer"
-                    className="link-underline text-accent font-medium"
+                    className="link-underline text-accent"
                   >
-                    Live ↗
+                    Web App ↗
+                  </a>
+                )}
+                {project.playStore && (
+                  <a
+                    href={project.playStore}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="link-underline text-accent inline-flex items-center gap-1"
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    Play Store
                   </a>
                 )}
               </div>
             </div>
-
-            <p className="mt-2 text-[14px] leading-[1.65] text-muted max-w-2xl">
-              {project.description}
-            </p>
-
-            <p className="mt-3 font-mono text-[11px] text-subtle">{project.tech.join(' · ')}</p>
           </article>
         ))}
       </div>
