@@ -10,8 +10,7 @@ export const profile = {
   tagline:
     'Building durable distributed workflow platforms, fintech backends, and observability tooling — with a knack for shipping full-stack and cross-platform apps.',
   bio: [
-    "I'm a Software Engineer with 5+ years of experience building and scaling production systems in the fintech domain. At Addepar, I focus on Java backend architecture, Temporal-backed workflow orchestration, distributed tracing, and AI-accelerated product engineering.",
-    'Outside of core backend systems, I enjoy shipping end-to-end tools across React, Flutter, and native Android — including a published multi-platform research calculator for Himalayan rock slope stability and an Android app with 15,000+ Play Store downloads.',
+    "I'm a Software Engineer with 5+ years of experience building scalable fintech systems. At Addepar, I work on Java backends, Temporal-backed workflow orchestration, distributed tracing, and AI-accelerated engineering.",
   ],
   socials: {
     github: 'https://github.com/saarthak08',
@@ -184,6 +183,7 @@ export const profile = {
       stars: 2,
       github: 'https://github.com/saarthak08/q-slope-calculator',
       demo: 'https://saarthak08.github.io/q-slope-calculator/',
+      playStore: 'https://play.google.com/store/apps/details?id=in.sg.q_slope_calculator',
       featured: true,
     },
     {
@@ -191,11 +191,12 @@ export const profile = {
       title: 'Movies Index',
       category: 'Mobile & Research',
       description:
-        'Native Android application fetching movies & metadata from TMDb API with torrent lookup support. Published on Google Play with 15,000+ downloads.',
+        'Native Android application fetching movies & metadata from TMDb API with streaming guide and watchlist tracking. Published on Google Play with 15,000+ downloads.',
       tech: ['Kotlin', 'Android', 'MVVM', 'Retrofit', 'Room'],
       language: 'Kotlin',
       stars: 29,
       github: 'https://github.com/saarthak08/Movies-Index',
+      playStore: 'https://play.google.com/store/apps/details?id=com.sg.moviesindex',
       featured: true,
     },
     {
@@ -283,6 +284,7 @@ export const profile = {
       scholarUrl: 'https://scholar.google.com/citations?view_op=list_works&hl=en&user=xuv3xywAAAAJ',
       codeUrl: 'https://github.com/saarthak08/q-slope-calculator',
       demoUrl: 'https://saarthak08.github.io/q-slope-calculator/',
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=in.sg.q_slope_calculator',
     },
   ],
   awards: [
