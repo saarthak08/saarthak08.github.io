@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, Copy, Mail, Send } from 'lucide-react'
 import { profile } from '../data/profile'
 import { isFirebaseConfigured } from '../lib/firebase'
 import { submitContactMessage } from '../lib/firebaseService'
 
 export default function ContactSection() {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
@@ -39,13 +41,12 @@ export default function ContactSection() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="max-w-xl">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
-            Contact
+            {t('contact.eyebrow')}
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">Get in touch</h2>
-          <p className="mt-3 text-base leading-relaxed text-muted">
-            Always happy to chat about backend engineering, distributed systems, or interesting
-            collaborations.
-          </p>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+            {t('contact.title')}
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-muted">{t('contact.subtitle')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -54,7 +55,7 @@ export default function ContactSection() {
             className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold"
           >
             <Mail className="w-4 h-4" />
-            Email me
+            {t('contact.emailMe')}
           </a>
           <button
             type="button"
@@ -64,12 +65,12 @@ export default function ContactSection() {
             {copied ? (
               <>
                 <Check className="w-4 h-4 text-accent" />
-                Copied
+                {t('contact.copied')}
               </>
             ) : (
               <>
                 <Copy className="w-4 h-4" />
-                Copy email
+                {t('contact.copyEmail')}
               </>
             )}
           </button>
@@ -83,40 +84,40 @@ export default function ContactSection() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block space-y-1.5">
-              <span className="text-xs font-medium text-muted">Name</span>
+              <span className="text-xs font-medium text-muted">{t('contact.name')}</span>
               <input
                 type="text"
                 required
                 maxLength={100}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="Your name"
+                placeholder={t('contact.namePlaceholder')}
                 className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-[var(--accent)]"
               />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-medium text-muted">Email</span>
+              <span className="text-xs font-medium text-muted">{t('contact.email')}</span>
               <input
                 type="email"
                 required
                 maxLength={160}
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder="you@example.com"
+                placeholder={t('contact.emailPlaceholder')}
                 className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-[var(--accent)]"
               />
             </label>
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-medium text-muted">Message</span>
+            <span className="text-xs font-medium text-muted">{t('contact.message')}</span>
             <textarea
               required
               rows={4}
               maxLength={2000}
               value={form.message}
               onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-              placeholder="What would you like to talk about?"
+              placeholder={t('contact.messagePlaceholder')}
               className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-[var(--accent)] resize-y"
             />
           </label>
@@ -128,13 +129,11 @@ export default function ContactSection() {
               className="btn-primary inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              {status === 'sending' ? 'Sending...' : 'Send message'}
+              {status === 'sending' ? t('contact.sending') : t('contact.send')}
             </button>
 
             {status === 'sent' && (
-              <span className="text-sm text-accent font-medium">
-                Message sent — thanks for reaching out!
-              </span>
+              <span className="text-sm text-accent font-medium">{t('contact.sent')}</span>
             )}
             {status === 'error' && <span className="text-sm text-red-500">{errorMsg}</span>}
           </div>

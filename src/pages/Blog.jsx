@@ -1,27 +1,46 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Eye, Heart } from 'lucide-react'
+import Markdown from 'react-markdown'
+import { useTranslation } from 'react-i18next'
+import { onAuthStateChanged } from 'firebase/auth'
+import { ArrowUpRight, Bookmark, Eye, Heart, MessageSquare, Trash2 } from 'lucide-react'
 import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
-import { isFirebaseConfigured } from '../lib/firebase'
+import { ADMIN_EMAIL, auth, isFirebaseConfigured, trackEvent } from '../lib/firebase'
 import {
+  addComment,
+  deleteComment,
+  fetchComments,
   fetchPostStats,
   fetchPublishedPosts,
+  fetchUserBookmarks,
   incrementPostLike,
   incrementPostView,
+  saveUserBookmarks,
 } from '../lib/firebaseService'
 
-function getLikedSlugs() {
+function getStoredList(key) {
   try {
-    return JSON.parse(localStorage.getItem('likedPosts') || '[]')
+    return JSON.parse(localStorage.getItem(key) || '[]')
   } catch {
     return []
   }
 }
 
 export default function Blog() {
+  const { t } = useTranslation()
   const [posts, setPosts] = useState(staticPosts)
   const [stats, setStats] = useState({})
-  const [likedSlugs, setLikedSlugs] = useState(getLikedSlugs)
+  const [commentsBySlug, setCommentsBySlug] = useState({})
+  const [commentDrafts, setCommentDrafts] = useState({})
+  const [user, setUser] = useState(null)
+  const [expandedSlug, setExpandedSlug] = useState(null)
+  const [likedSlugs, setLikedSlugs] = useState(() => getStoredList('likedPosts'))
+  const [bookmarks, setBookmarks] = useState(() => getStoredList('bookmarks'))
+
+  useEffect(() => {
+    if (!isFirebaseConfigured || !auth) return
+    return onAuthStateChanged(auth, (u) => setUser(u))
+  }, [])
 
   useEffect(() => {
     if (!isFirebaseConfigured) return
@@ -43,6 +62,7 @@ export default function Blog() {
         }
 
         const nextStats = {}
+        const nextComments = {}
         await Promise.all(
           merged.map(async (post) => {
             if (!viewed.includes(post.slug)) {
@@ -58,6 +78,11 @@ export default function Blog() {
             } catch {
               nextStats[post.slug] = { views: 0, likes: 0 }
             }
+            try {
+              nextComments[post.slug] = await fetchComments(post.slug)
+            } catch {
+              nextComments[post.slug] = []
+            }
           }),
         )
 
@@ -67,7 +92,10 @@ export default function Blog() {
           // ignore storage errors
         }
 
-        if (active) setStats(nextStats)
+        if (active) {
+          setStats(nextStats)
+          setCommentsBySlug(nextComments)
+        }
       } catch {
         // gracefully keep static posts when Firebase is unreachable
       }
@@ -92,9 +120,52 @@ export default function Blog() {
     try {
       localStorage.setItem('likedPosts', JSON.stringify(updated))
       await incrementPostLike(slug)
+      trackEvent('like_post', { slug })
     } catch {
       // keep optimistic UI clean
     }
+  }
+
+  const handleBookmark = async (slug) => {
+    const exists = bookmarks.includes(slug)
+    const updated = exists ? bookmarks.filter((b) => b !== slug) : [...bookmarks, slug]
+    setBookmarks(updated)
+    try {
+      localStorage.setItem('bookmarks', JSON.stringify(updated))
+      const uid = auth?.currentUser?.uid
+      if (uid) {
+        const remote = await fetchUserBookmarks(uid)
+        const synced = exists
+          ? remote.filter((b) => b !== slug)
+          : Array.from(new Set([...remote, slug]))
+        await saveUserBookmarks(uid, synced)
+      }
+      trackEvent(exists ? 'remove_bookmark' : 'add_bookmark', { slug })
+    } catch {
+      // keep local bookmark state
+    }
+  }
+
+  const handleAddComment = async (e, slug) => {
+    e.preventDefault()
+    const text = (commentDrafts[slug] || '').trim()
+    if (!user || !text) return
+    await addComment({
+      slug,
+      uid: user.uid,
+      authorName: user.displayName || user.email?.split('@')[0] || 'Reader',
+      text,
+    })
+    setCommentDrafts((prev) => ({ ...prev, [slug]: '' }))
+    const updated = await fetchComments(slug)
+    setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
+    trackEvent('add_comment', { slug })
+  }
+
+  const handleDeleteComment = async (slug, commentId) => {
+    await deleteComment(commentId)
+    const updated = await fetchComments(slug)
+    setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
   }
 
   return (
@@ -102,13 +173,12 @@ export default function Blog() {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
-            Blog
+            {t('blog.eyebrow')}
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">Blog</h1>
-          <p className="mt-3 text-base text-muted max-w-2xl">
-            Notes on backend architecture, Spring Boot, distributed systems, and engineering lessons
-            learned along the way.
-          </p>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">
+            {t('blog.title')}
+          </h1>
+          <p className="mt-3 text-base text-muted max-w-2xl">{t('blog.subtitle')}</p>
         </div>
         <a
           href={profile.socials.devto}
@@ -116,7 +186,7 @@ export default function Blog() {
           rel="noreferrer"
           className="text-sm font-medium text-accent hover:underline inline-flex items-center gap-1 shrink-0"
         >
-          DEV.to profile
+          {t('blog.devtoProfile')}
           <ArrowUpRight className="w-4 h-4" />
         </a>
       </header>
@@ -125,6 +195,7 @@ export default function Blog() {
         {posts.map((post) => {
           const postStats = stats[post.slug]
           const isLiked = likedSlugs.includes(post.slug)
+          const postComments = commentsBySlug[post.slug] || []
 
           return (
             <article
@@ -136,26 +207,46 @@ export default function Blog() {
                   {post.platform} · {post.date} · {post.readTime}
                 </div>
 
-                {isFirebaseConfigured && postStats && (
-                  <div className="flex items-center gap-4 text-xs font-mono text-subtle">
-                    <span className="inline-flex items-center gap-1">
-                      <Eye className="w-3.5 h-3.5" />
-                      {postStats.views}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleLike(post.slug)}
-                      disabled={isLiked}
-                      aria-label={`Like ${post.title}`}
-                      className={`inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default ${
-                        isLiked ? 'text-accent' : 'hover:text-accent'
+                <div className="flex items-center gap-4 text-xs font-mono text-subtle">
+                  {isFirebaseConfigured && postStats && (
+                    <>
+                      <span className="inline-flex items-center gap-1">
+                        <Eye className="w-3.5 h-3.5" />
+                        {postStats.views}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleLike(post.slug)}
+                        disabled={isLiked}
+                        aria-label={`Like ${post.title}`}
+                        className={`inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default ${
+                          isLiked ? 'text-accent' : 'hover:text-accent'
+                        }`}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                        {postStats.likes}
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleBookmark(post.slug)}
+                    aria-label={
+                      bookmarks.includes(post.slug)
+                        ? `Remove bookmark for ${post.title}`
+                        : `Bookmark ${post.title}`
+                    }
+                    className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                      bookmarks.includes(post.slug) ? 'text-accent' : 'hover:text-accent'
+                    }`}
+                  >
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${
+                        bookmarks.includes(post.slug) ? 'fill-current' : ''
                       }`}
-                    >
-                      <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
-                      {postStats.likes}
-                    </button>
-                  </div>
-                )}
+                    />
+                  </button>
+                </div>
               </div>
 
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-snug">
@@ -189,9 +280,28 @@ export default function Blog() {
                 </pre>
               )}
 
+              {post.body && (
+                <div className="mt-6 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedSlug((prev) => (prev === post.slug ? null : post.slug))
+                    }
+                    className="text-sm font-medium text-accent hover:underline cursor-pointer"
+                  >
+                    {expandedSlug === post.slug ? 'Hide article ↑' : 'Read article here ↓'}
+                  </button>
+                  {expandedSlug === post.slug && (
+                    <div className="rounded-lg border border-rule bg-page p-5 sm:p-6 text-sm sm:text-[15px] leading-relaxed text-ink space-y-3 max-w-3xl">
+                      <Markdown>{post.body}</Markdown>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="mt-7 pt-5 border-t border-rule flex flex-wrap items-center justify-between gap-4">
                 <span className="font-mono text-xs text-subtle">
-                  {(post.tags || []).map((t) => `#${t}`).join('  ')}
+                  {(post.tags || []).map((tItem) => `#${tItem}`).join('  ')}
                 </span>
                 {post.url && (
                   <a
@@ -200,11 +310,86 @@ export default function Blog() {
                     rel="noreferrer"
                     className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
                   >
-                    Read full article on {post.platform}
+                    {t('blog.readFull')} {post.platform}
                     <ArrowUpRight className="w-4 h-4" />
                   </a>
                 )}
               </div>
+
+              {/* Comments (shown when Firebase is configured) */}
+              {isFirebaseConfigured && (
+                <div className="mt-6 pt-5 border-t border-rule space-y-4">
+                  <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                    <MessageSquare className="w-4 h-4 text-accent" />
+                    {t('blog.comments')} ({postComments.length})
+                  </div>
+
+                  {postComments.length === 0 ? (
+                    <p className="text-xs text-subtle">{t('blog.noComments')}</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {postComments.map((c) => {
+                        const canDelete = user && (user.uid === c.uid || user.email === ADMIN_EMAIL)
+                        return (
+                          <div
+                            key={c.id}
+                            className="rounded-lg border border-rule bg-page p-3 flex items-start justify-between gap-3"
+                          >
+                            <div>
+                              <span className="text-xs font-semibold text-ink">{c.authorName}</span>
+                              <p className="text-sm text-muted mt-0.5 whitespace-pre-wrap">
+                                {c.text}
+                              </p>
+                            </div>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteComment(post.slug, c.id)}
+                                aria-label="Delete comment"
+                                className="p-1 text-subtle hover:text-red-500 cursor-pointer shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {user ? (
+                    <form
+                      onSubmit={(e) => handleAddComment(e, post.slug)}
+                      className="flex flex-col sm:flex-row gap-2"
+                    >
+                      <input
+                        type="text"
+                        required
+                        maxLength={1000}
+                        placeholder={t('blog.commentPlaceholder')}
+                        value={commentDrafts[post.slug] || ''}
+                        onChange={(e) =>
+                          setCommentDrafts((prev) => ({ ...prev, [post.slug]: e.target.value }))
+                        }
+                        className="flex-1 rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
+                      />
+                      <button
+                        type="submit"
+                        className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer shrink-0"
+                      >
+                        {t('blog.postComment')}
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="text-xs text-muted">
+                      {t('blog.signInToComment')}{' '}
+                      <a href="#/account" className="link-underline text-accent font-medium">
+                        {t('blog.goToAccount')}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              )}
             </article>
           )
         })}
