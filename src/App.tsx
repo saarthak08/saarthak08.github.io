@@ -1,14 +1,16 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import ErrorBoundary from './components/ErrorBoundary'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import { LoadingState } from './components/Loader'
 import Home from './pages/Home'
 import { trackEvent } from './lib/firebase'
 import type { RouteId, ThemeMode } from './types'
 
 const Experience = lazy(() => import('./pages/Experience'))
 const Projects = lazy(() => import('./pages/Projects'))
-const Blog = lazy(() => import('./pages/Blog'))
+const Posts = lazy(() => import('./pages/Posts'))
 const Publications = lazy(() => import('./pages/Publications'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Account = lazy(() => import('./pages/Account'))
@@ -17,7 +19,7 @@ const VALID_ROUTES: RouteId[] = [
   'home',
   'experience',
   'projects',
-  'blog',
+  'posts',
   'publications',
   'admin',
   'account',
@@ -27,7 +29,7 @@ const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
   home: {
     title: 'Saarthak Gupta — Software Engineer',
     description:
-      'Portfolio and blog of Saarthak Gupta — Software Engineer II at Addepar working on distributed workflow platforms, fintech backends, and observability.',
+      'Portfolio and posts of Saarthak Gupta — Software Engineer II at Addepar working on distributed workflow platforms, fintech backends, and observability.',
   },
   experience: {
     title: 'Experience — Saarthak Gupta',
@@ -39,7 +41,7 @@ const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
     description:
       'Open-source projects and published apps by Saarthak Gupta, including Q-slope Calculator and Movies Index on Google Play.',
   },
-  blog: {
+  posts: {
     title: 'Posts — Saarthak Gupta',
     description:
       'Posts, notes, and updates by Saarthak Gupta on Spring Boot, Java, distributed systems, and backend engineering.',
@@ -53,22 +55,22 @@ const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
     description: 'Site administration dashboard.',
   },
   account: {
-    title: 'Bookmarks & Account — Saarthak Gupta',
-    description: 'Saved posts, projects, and account sync settings.',
+    title: 'Account — Saarthak Gupta',
+    description: 'Manage your sign-in session and saved bookmarks.',
   },
 }
 
 function parseHash(): RouteId {
   const raw = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase()
-  if (raw === 'posts') return 'blog'
+  if (raw === 'blog') {
+    window.history.replaceState(null, '', '#/posts')
+    return 'posts'
+  }
   return VALID_ROUTES.includes(raw as RouteId) ? (raw as RouteId) : 'home'
 }
 
-function PageLoader() {
-  return <div className="pt-20 text-sm text-muted">Loading...</div>
-}
-
 export default function App() {
+  const { t } = useTranslation()
   const [route, setRoute] = useState<RouteId>(parseHash)
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
@@ -125,15 +127,15 @@ export default function App() {
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-md focus:bg-surface focus:text-ink focus:border focus:border-rule focus:text-sm"
         >
-          Skip to content
+          {t('nav.skipToContent')}
         </a>
         <Navbar route={route} theme={theme} onToggleTheme={toggleTheme} />
         <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-10">
-          <Suspense fallback={<PageLoader />}>
+          <Suspense fallback={<LoadingState label="Loading page..." className="pt-20" />}>
             {route === 'home' && <Home />}
             {route === 'experience' && <Experience />}
             {route === 'projects' && <Projects />}
-            {route === 'blog' && <Blog />}
+            {route === 'posts' && <Posts />}
             {route === 'publications' && <Publications />}
             {route === 'admin' && <Admin />}
             {route === 'account' && <Account />}

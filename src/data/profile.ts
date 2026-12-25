@@ -6,7 +6,6 @@ export const profile = {
   location: 'Pune, India',
   email: 'saarthakgupta08@gmail.com',
   avatarUrl: '/profile.jpg',
-  resumeUrl: '/Saarthak_Gupta_Resume.pdf',
   bio: [
     "I'm a Software Engineer with 5+ years of experience building scalable fintech systems. At Addepar, I work on Java backends, Temporal-backed workflow orchestration, distributed tracing, and AI-accelerated engineering.",
   ],

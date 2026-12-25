@@ -1,5 +1,5 @@
 export type RouteId =
-  'home' | 'experience' | 'projects' | 'blog' | 'publications' | 'admin' | 'account'
+  'home' | 'experience' | 'projects' | 'posts' | 'publications' | 'admin' | 'account'
 
 export type ThemeMode = 'dark' | 'light'
 

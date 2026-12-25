@@ -35,16 +35,12 @@ vi.mock('../lib/firebaseService', () => ({
   fetchContactMessages: vi
     .fn()
     .mockResolvedValue([{ id: 'm1', name: 'Alice', email: 'a@b.com', message: 'Hello' }]),
-  fetchNotes: vi
-    .fn()
-    .mockResolvedValue([{ id: 'n1', title: 'My Note', content: 'Secret', attachments: [] }]),
+  fetchNotes: vi.fn().mockResolvedValue([{ id: 'n1', title: 'My Note', content: 'Secret' }]),
   savePost: (...a: unknown[]) => mockSavePost(...a),
   deletePost: (...a: unknown[]) => mockDeletePost(...a),
   saveNote: (...a: unknown[]) => mockSaveNote(...a),
   deleteNote: (...a: unknown[]) => mockDeleteNote(...a),
   deleteContactMessage: (...a: unknown[]) => mockDeleteMessage(...a),
-  fetchResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
-  saveResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
 }))
 
 import Admin from './Admin'
@@ -79,6 +75,7 @@ describe('Admin CMS', () => {
     mockState.user = { email: 'saarthakgupta08@gmail.com', emailVerified: true }
     render(<Admin />)
     expect(await screen.findByText('Existing Post')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument()
 
     // Markdown preview toggle
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
@@ -90,12 +87,18 @@ describe('Admin CMS', () => {
     fireEvent.click(screen.getByRole('button', { name: /Update post/i }))
     await waitFor(() => expect(mockSavePost).toHaveBeenCalled())
 
+    // Delete post
+    fireEvent.click(screen.getByRole('button', { name: 'Delete post' }))
+    await waitFor(() => expect(mockDeletePost).toHaveBeenCalledWith('p1'))
+
     // Switch to Private Notes tab
     fireEvent.click(screen.getByRole('button', { name: /Private Notes/i }))
     expect(screen.getByText('My Note')).toBeInTheDocument()
-    fireEvent.change(screen.getByPlaceholderText('Note title'), { target: { value: 'New' } })
-    fireEvent.click(screen.getByRole('button', { name: /Save note/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit note' }))
+    fireEvent.click(screen.getByRole('button', { name: /Update note/i }))
     await waitFor(() => expect(mockSaveNote).toHaveBeenCalled())
+    fireEvent.click(screen.getByRole('button', { name: 'Delete note' }))
+    await waitFor(() => expect(mockDeleteNote).toHaveBeenCalled())
 
     // Switch to Messages tab
     fireEvent.click(screen.getByRole('button', { name: /Messages/i }))

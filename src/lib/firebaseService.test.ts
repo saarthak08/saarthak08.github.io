@@ -40,13 +40,11 @@ import {
   fetchNotes,
   fetchPostStats,
   fetchPublishedPosts,
-  fetchResumeUrl,
   fetchUserBookmarks,
   incrementPostLike,
   incrementPostView,
   saveNote,
   savePost,
-  saveResumeUrl,
   saveUserBookmarks,
   submitContactMessage,
 } from './firebaseService'
@@ -136,7 +134,7 @@ describe('firebaseService', () => {
     expect(mockDeleteDoc).toHaveBeenCalledWith('notes/n1')
   })
 
-  it('manages user bookmarks, blog comments, and resume config', async () => {
+  it('manages user bookmarks and post comments', async () => {
     expect(await fetchUserBookmarks('u1')).toEqual(['slug-a'])
     await saveUserBookmarks('u1', ['slug-a', 'slug-b'])
     expect(mockSetDoc).toHaveBeenCalled()
@@ -152,8 +150,5 @@ describe('firebaseService', () => {
     })
     await deleteComment('c1')
     expect(mockDeleteDoc).toHaveBeenCalledWith('comments/c1')
-    expect(await fetchResumeUrl('/fallback.pdf')).toBe('https://example.com/cv.pdf')
-    await saveResumeUrl('https://example.com/new.pdf')
-    expect(mockSetDoc).toHaveBeenCalled()
   })
 })

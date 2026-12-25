@@ -34,7 +34,7 @@ vi.mock('../lib/firebaseService', () => ({
     {
       slug: 's-remote',
       title: 'Remote Markdown Post',
-      platform: 'Blog',
+      platform: 'Posts',
       date: 'Dec 2026',
       readTime: '3 min',
       tags: ['java'],
@@ -54,9 +54,9 @@ vi.mock('../lib/firebaseService', () => ({
   saveUserBookmarks: vi.fn().mockResolvedValue(undefined),
 }))
 
-import Blog from './Blog'
+import Posts from './Posts'
 
-describe('Blog with Firebase mocked', () => {
+describe('Posts with Firebase mocked', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -69,8 +69,8 @@ describe('Blog with Firebase mocked', () => {
     }
   })
 
-  it('merges remote posts, expands markdown body, likes, and posts/deletes comments', async () => {
-    render(<Blog />)
+  it('merges remote posts, expands markdown body, likes, replies, and deletes comments', async () => {
+    render(<Posts />)
     expect(await screen.findByText('Remote Markdown Post')).toBeInTheDocument()
     expect(screen.getAllByText('42').length).toBeGreaterThan(0)
 
@@ -89,9 +89,32 @@ describe('Blog with Firebase mocked', () => {
     fireEvent.click(submitBtns[0])
     await waitFor(() => expect(mockAddComment).toHaveBeenCalled())
 
+    // Reply to comment
+    const replyBtns = screen.getAllByRole('button', { name: 'Reply' })
+    fireEvent.click(replyBtns[0])
+    fireEvent.change(screen.getAllByPlaceholderText(/Write a reply/i)[0], {
+      target: { value: 'Thanks!' },
+    })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Post reply' })[0])
+    await waitFor(() =>
+      expect(mockAddComment).toHaveBeenCalledWith(
+        expect.objectContaining({ parentId: 'c1', text: 'Thanks!' }),
+      ),
+    )
+
     // Delete own comment
     const delBtns = screen.getAllByRole('button', { name: 'Delete comment' })
     fireEvent.click(delBtns[0])
     await waitFor(() => expect(mockDeleteComment).toHaveBeenCalledWith('c1'))
+  })
+
+  it('shows error feedback when posting a comment fails', async () => {
+    mockAddComment.mockRejectedValueOnce(new Error('Permission denied'))
+    render(<Posts />)
+    expect(await screen.findByText('Remote Markdown Post')).toBeInTheDocument()
+    const inputs = screen.getAllByPlaceholderText(/Write a comment/i)
+    fireEvent.change(inputs[0], { target: { value: 'Fail me' } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Post comment' })[0])
+    expect(await screen.findByText('Permission denied')).toBeInTheDocument()
   })
 })

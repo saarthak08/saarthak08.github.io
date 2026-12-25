@@ -44,8 +44,8 @@ describe('Portfolio App', () => {
     expect(document.title).toBe('Experience — Saarthak Gupta')
   })
 
-  it('renders the blog page and toggles bookmark locally', async () => {
-    window.location.hash = '#/blog'
+  it('renders the posts page and toggles bookmark locally', async () => {
+    window.location.hash = '#/posts'
     render(<App />)
     expect(
       await screen.findByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
@@ -60,6 +60,15 @@ describe('Portfolio App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Remove bookmark for Feature Flags/i }))
     expect(JSON.parse(localStorage.getItem('bookmarks') || '[]')).toEqual([])
+  })
+
+  it('redirects legacy #/blog route to #/posts', async () => {
+    window.location.hash = '#/blog'
+    render(<App />)
+    expect(
+      await screen.findByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
+    ).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/posts')
   })
 
   it('renders saved bookmarks on account page', async () => {

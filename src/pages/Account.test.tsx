@@ -11,7 +11,11 @@ const mockUpdateProfile = vi.fn().mockResolvedValue(undefined)
 
 vi.mock('../lib/firebase', () => ({
   ADMIN_EMAIL: 'saarthakgupta08@gmail.com',
-  auth: {},
+  auth: {
+    get currentUser() {
+      return mockState.user
+    },
+  },
   googleProvider: {},
   isFirebaseConfigured: true,
   trackEvent: vi.fn(),
@@ -67,11 +71,36 @@ describe('Account page', () => {
     await waitFor(() => expect(mockGoogle).toHaveBeenCalled())
   })
 
-  it('syncs and removes bookmarks when signed in', async () => {
-    mockState.user = { uid: 'u1', email: 'u@test.com' }
+  it('syncs and removes bookmarks when signed in, and updates display name', async () => {
+    mockState.user = {
+      uid: 'u1',
+      email: 'u@test.com',
+      displayName: 'User One',
+      emailVerified: false,
+      reload: vi.fn().mockResolvedValue(undefined),
+    }
     render(<Account />)
     expect(await screen.findByText('Movies Index')).toBeInTheDocument()
+    expect(screen.getByText('Unverified')).toBeInTheDocument()
+
+    // Edit display name
+    fireEvent.click(screen.getByRole('button', { name: /Edit display name/i }))
+    fireEvent.change(screen.getByPlaceholderText('Display name'), {
+      target: { value: 'Updated Name' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalled())
+
+    // Resend verification email
+    fireEvent.click(screen.getByRole('button', { name: /Resend verification email/i }))
+    await waitFor(() => expect(mockSendVerification).toHaveBeenCalled())
+
+    // Remove bookmark
     fireEvent.click(screen.getByRole('button', { name: 'Remove Movies Index' }))
     expect(screen.queryByText('Movies Index')).not.toBeInTheDocument()
+
+    // Sign out
+    fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))
+    await waitFor(() => expect(mockSignOut).toHaveBeenCalled())
   })
 })

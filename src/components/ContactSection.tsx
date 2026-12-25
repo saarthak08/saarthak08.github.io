@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Copy, Mail, Send } from 'lucide-react'
+import { Spinner } from './Loader'
 import { profile } from '../data/profile'
 import { isFirebaseConfigured } from '../lib/firebase'
 import { submitContactMessage } from '../lib/firebaseService'
@@ -142,7 +143,11 @@ export default function ContactSection() {
               disabled={status === 'sending'}
               className="btn-primary inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 cursor-pointer"
             >
-              <Send className="w-4 h-4" />
+              {status === 'sending' ? (
+                <Spinner className="w-4 h-4" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
               {status === 'sending' ? t('contact.sending') : t('contact.send')}
             </button>
 
