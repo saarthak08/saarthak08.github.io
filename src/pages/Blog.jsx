@@ -233,8 +233,8 @@ export default function Blog() {
                     onClick={() => handleBookmark(post.slug)}
                     aria-label={
                       bookmarks.includes(post.slug)
-                        ? `Remove bookmark for ${post.title}`
-                        : `Bookmark ${post.title}`
+                        ? `${t('blog.removeBookmark')} for ${post.title}`
+                        : `${t('blog.bookmark')} ${post.title}`
                     }
                     className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
                       bookmarks.includes(post.slug) ? 'text-accent' : 'hover:text-accent'
@@ -289,7 +289,7 @@ export default function Blog() {
                     }
                     className="text-sm font-medium text-accent hover:underline cursor-pointer"
                   >
-                    {expandedSlug === post.slug ? 'Hide article ↑' : 'Read article here ↓'}
+                    {expandedSlug === post.slug ? t('blog.hideArticle') : t('blog.readHere')}
                   </button>
                   {expandedSlug === post.slug && (
                     <div className="rounded-lg border border-rule bg-page p-5 sm:p-6 text-sm sm:text-[15px] leading-relaxed text-ink space-y-3 max-w-3xl">
@@ -345,7 +345,7 @@ export default function Blog() {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteComment(post.slug, c.id)}
-                                aria-label="Delete comment"
+                                aria-label={t('blog.deleteComment')}
                                 className="p-1 text-subtle hover:text-red-500 cursor-pointer shrink-0"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

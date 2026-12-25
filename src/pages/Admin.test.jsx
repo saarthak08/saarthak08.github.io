@@ -43,6 +43,9 @@ vi.mock('../lib/firebaseService', () => ({
   saveNote: (...a) => mockSaveNote(...a),
   deleteNote: (...a) => mockDeleteNote(...a),
   deleteContactMessage: (...a) => mockDeleteMessage(...a),
+  fetchResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
+  saveResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
+  uploadResumeFile: vi.fn().mockResolvedValue('https://example.com/resume.pdf'),
 }))
 
 import Admin from './Admin'
@@ -60,15 +63,21 @@ describe('Admin CMS', () => {
   })
 
   it('denies access to unauthorized users', () => {
-    mockState.user = { email: 'stranger@example.com' }
+    mockState.user = { email: 'stranger@example.com', emailVerified: true }
     render(<Admin />)
     expect(screen.getByRole('heading', { name: 'Access denied' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))
     expect(mockSignOut).toHaveBeenCalled()
   })
 
+  it('denies access when admin email is not verified', () => {
+    mockState.user = { email: 'saarthakgupta08@gmail.com', emailVerified: false }
+    render(<Admin />)
+    expect(screen.getByRole('heading', { name: 'Access denied' })).toBeInTheDocument()
+  })
+
   it('allows admin to manage posts, preview markdown, notes, and messages', async () => {
-    mockState.user = { email: 'saarthakgupta08@gmail.com' }
+    mockState.user = { email: 'saarthakgupta08@gmail.com', emailVerified: true }
     render(<Admin />)
     expect(await screen.findByText('Existing Post')).toBeInTheDocument()
 
