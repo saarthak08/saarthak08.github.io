@@ -13,21 +13,13 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore'
-import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage'
-import { db, isFirebaseConfigured, storage } from './firebase'
+import { db, isFirebaseConfigured } from './firebase'
 
 function requireDb() {
   if (!isFirebaseConfigured || !db) {
     throw new Error('Firebase is not configured.')
   }
   return db
-}
-
-function requireStorage() {
-  if (!isFirebaseConfigured || !storage) {
-    throw new Error('Firebase Storage is not configured.')
-  }
-  return storage
 }
 
 // ---------- Contact Messages ----------
@@ -139,7 +131,7 @@ export async function incrementPostLike(slug) {
   await setDoc(doc(db, 'postStats', slug), { likes: increment(1) }, { merge: true })
 }
 
-// ---------- Private Admin Notes & Attachments ----------
+// ---------- Private Admin Notes ----------
 
 export async function fetchNotes() {
   const firestore = requireDb()
@@ -148,63 +140,28 @@ export async function fetchNotes() {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
-export async function saveNote(note, files = [], id = null) {
+export async function saveNote(note, id = null) {
   const firestore = requireDb()
-  let noteId = id
-  const existingAttachments = Array.isArray(note.attachments) ? note.attachments : []
-
-  if (!noteId) {
-    const created = await addDoc(collection(firestore, 'notes'), {
-      title: note.title.trim(),
-      content: (note.content || '').trim(),
-      attachments: existingAttachments,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    })
-    noteId = created.id
-  }
-
-  let uploaded = []
-  if (files.length > 0) {
-    const bucket = requireStorage()
-    uploaded = await Promise.all(
-      files.map(async (file) => {
-        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
-        const path = `notes/${noteId}/${safeName}`
-        const fileRef = ref(bucket, path)
-        await uploadBytes(fileRef, file)
-        const url = await getDownloadURL(fileRef)
-        return {
-          name: file.name,
-          path,
-          url,
-          size: file.size,
-          type: file.type || 'application/octet-stream',
-        }
-      }),
-    )
-  }
-
-  await updateDoc(doc(firestore, 'notes', noteId), {
+  const payload = {
     title: note.title.trim(),
     content: (note.content || '').trim(),
-    attachments: [...existingAttachments, ...uploaded],
     updatedAt: serverTimestamp(),
-  })
+  }
 
-  return noteId
+  if (id) {
+    await updateDoc(doc(firestore, 'notes', id), payload)
+    return id
+  }
+
+  const created = await addDoc(collection(firestore, 'notes'), {
+    ...payload,
+    createdAt: serverTimestamp(),
+  })
+  return created.id
 }
 
 export async function deleteNote(note) {
   const firestore = requireDb()
-  const attachments = Array.isArray(note.attachments) ? note.attachments : []
-
-  if (attachments.length > 0 && storage) {
-    await Promise.all(
-      attachments.map((att) => deleteObject(ref(storage, att.path)).catch(() => {})),
-    )
-  }
-
   await deleteDoc(doc(firestore, 'notes', note.id))
 }
 
@@ -279,13 +236,4 @@ export async function saveResumeUrl(url) {
     { merge: true },
   )
   return url.trim()
-}
-
-export async function uploadResumeFile(file) {
-  const bucket = requireStorage()
-  const fileRef = ref(bucket, 'site/Saarthak_Gupta_Resume.pdf')
-  await uploadBytes(fileRef, file)
-  const url = await getDownloadURL(fileRef)
-  await saveResumeUrl(url)
-  return url
 }
