@@ -5,10 +5,8 @@ export const profile = {
   company: 'Addepar',
   location: 'Pune, India',
   email: 'saarthakgupta08@gmail.com',
-  avatarUrl: 'https://avatars.githubusercontent.com/u/38679082?v=4',
+  avatarUrl: '/profile.jpg',
   resumeUrl: '/Saarthak_Gupta_Resume.pdf',
-  tagline:
-    'Building durable distributed workflow platforms, fintech backends, and observability tooling — with a knack for shipping full-stack and cross-platform apps.',
   bio: [
     "I'm a Software Engineer with 5+ years of experience building scalable fintech systems. At Addepar, I work on Java backends, Temporal-backed workflow orchestration, distributed tracing, and AI-accelerated engineering.",
   ],
@@ -19,9 +17,8 @@ export const profile = {
     devto: 'https://dev.to/saarthak08',
   },
   highlights: [
-    { label: 'Experience', value: '5+ yrs', sub: 'Fintech & Platform Eng.' },
-    { label: 'Hackathons', value: '2× Winner', sub: 'Addepar 2025 & 2026' },
-    { label: 'Publication', value: '2025', sub: 'Springer / GGE Journal' },
+    { label: 'Experience', value: '5+ yrs', sub: 'Fintech & Backend Systems' },
+    { label: 'Published Paper', value: '2025', sub: 'Geotechnical & Geological Eng.' },
     { label: 'Movies Index', value: '15K+', sub: 'Google Play Downloads' },
   ],
   skillGroups: [
