@@ -50,9 +50,9 @@ export default function App() {
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-page text-ink">
       <Navbar route={route} theme={theme} onToggleTheme={toggleTheme} />
-      <main className="flex-1">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-5 sm:px-6">
         {route === 'home' && <Home />}
         {route === 'experience' && <Experience />}
         {route === 'projects' && <Projects />}

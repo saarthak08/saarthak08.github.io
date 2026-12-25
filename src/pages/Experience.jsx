@@ -1,140 +1,89 @@
-import { Award, Briefcase, GraduationCap, MapPin } from 'lucide-react'
 import { profile } from '../data/profile'
 
 export default function Experience() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-      <div className="mb-10">
-        <p className="font-mono text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">
-          Career
+    <div className="pt-14 sm:pt-20 space-y-16">
+      <header>
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle mb-3">Career</p>
+        <h1 className="font-serif-display text-4xl sm:text-5xl text-ink">Experience</h1>
+        <p className="mt-4 text-[15px] leading-relaxed text-muted max-w-xl">
+          Five-plus years building distributed backend systems, fintech infrastructure, and
+          full-stack products across wealth tech and payments.
         </p>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Experience
-        </h1>
-        <p className="mt-2 text-zinc-600 dark:text-zinc-400 max-w-2xl">
-          5+ years building distributed backend systems, fintech infrastructure, and full-stack
-          products across wealth tech and payments.
-        </p>
-      </div>
+      </header>
 
-      {/* Full-time Timeline */}
-      <div className="relative border-l border-zinc-200 dark:border-zinc-800 ml-3 space-y-10">
+      <section className="border-t border-rule divide-y divide-[var(--rule)]">
         {profile.experience.map((job, idx) => (
-          <div key={`${job.company}-${job.role}-${idx}`} className="relative pl-8">
-            <span
-              className={`absolute -left-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2 ${
-                job.current
-                  ? 'bg-emerald-500 border-emerald-200 dark:border-emerald-900'
-                  : 'bg-zinc-300 dark:bg-zinc-700 border-zinc-50 dark:border-zinc-950'
-              }`}
-            />
+          <div
+            key={`${job.company}-${job.role}-${idx}`}
+            className="py-8 grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8"
+          >
+            <div className="sm:col-span-4 space-y-1">
+              <div className="font-mono text-[12px] text-subtle">{job.period}</div>
+              <div className="text-[13px] text-muted">{job.location}</div>
+            </div>
 
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                <div>
-                  <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">{job.role}</h2>
-                  <div className="text-sm font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {job.company}
-                  </div>
-                </div>
-                <div className="sm:text-right text-xs font-mono text-zinc-500 dark:text-zinc-400 space-y-1">
-                  <div>{job.period}</div>
-                  <div className="inline-flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {job.location}
-                  </div>
-                </div>
-              </div>
+            <div className="sm:col-span-8">
+              <h2 className="text-[17px] font-medium text-ink">{job.role}</h2>
+              <div className="text-[14px] text-accent mt-0.5">{job.company}</div>
 
-              <ul className="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed list-disc pl-5 marker:text-emerald-500">
+              <ul className="mt-4 space-y-2.5 text-[14px] leading-[1.65] text-muted list-disc pl-4">
                 {job.points.map((pt, i) => (
                   <li key={i}>{pt}</li>
                 ))}
               </ul>
 
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {job.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/70"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
+              <p className="mt-4 font-mono text-[11px] text-subtle leading-relaxed">
+                {job.tech.join(' · ')}
+              </p>
             </div>
           </div>
         ))}
-      </div>
+      </section>
 
-      {/* Internships */}
-      <section className="mt-14">
-        <div className="flex items-center gap-2 mb-5">
-          <Briefcase className="w-4 h-4 text-emerald-500" />
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">Internships</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section>
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle mb-4">
+          Internships
+        </h2>
+        <div className="border-t border-rule divide-y divide-[var(--rule)]">
           {profile.internships.map((intern) => (
             <div
               key={intern.company}
-              className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-5"
+              className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-8"
             >
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                {intern.period}
+              <div className="sm:col-span-4 font-mono text-[12px] text-subtle">{intern.period}</div>
+              <div className="sm:col-span-8">
+                <div className="text-[15px] font-medium text-ink">
+                  {intern.role} <span className="font-normal text-muted">· {intern.company}</span>
+                </div>
+                <p className="mt-1.5 text-[14px] text-muted leading-relaxed">{intern.summary}</p>
               </div>
-              <h3 className="mt-1 font-semibold text-zinc-900 dark:text-zinc-100">
-                {intern.company}
-              </h3>
-              <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
-                {intern.role}
-              </p>
-              <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                {intern.summary}
-              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Education & Awards */}
-      <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <GraduationCap className="w-4 h-4 text-emerald-500" />
-            <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">Education</h2>
-          </div>
-          <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {profile.education.degree}
-          </h3>
-          <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-1">
-            {profile.education.institution}
-          </p>
-          <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-2">
-            {profile.education.period}
-          </p>
-        </section>
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-10 border-t border-rule pt-10">
+        <div>
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle mb-3">
+            Education
+          </h2>
+          <p className="text-[15px] font-medium text-ink">{profile.education.degree}</p>
+          <p className="text-[14px] text-muted mt-1">{profile.education.institution}</p>
+          <p className="font-mono text-[12px] text-subtle mt-2">{profile.education.period}</p>
+        </div>
 
-        <section className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Award className="w-4 h-4 text-emerald-500" />
-            <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
-              Honors &amp; Certifications
-            </h2>
-          </div>
-          <ul className="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300">
+        <div>
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle mb-3">
+            Honors &amp; Certifications
+          </h2>
+          <ul className="space-y-2 text-[14px] text-muted">
             {profile.awards.map((award) => (
-              <li key={award.title} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-                <span>
-                  <strong className="text-zinc-800 dark:text-zinc-100 font-medium">
-                    {award.title}
-                  </strong>
-                </span>
-              </li>
+              <li key={award.title}>{award.title}</li>
             ))}
           </ul>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   )
 }
