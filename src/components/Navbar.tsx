@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { onAuthStateChanged } from 'firebase/auth'
-import { Download, Menu, Moon, Sun, User, X } from 'lucide-react'
+import { onAuthStateChanged, type User } from 'firebase/auth'
+import { Download, Menu, Moon, Sun, User as UserIcon, X } from 'lucide-react'
 import { auth, isFirebaseConfigured } from '../lib/firebase'
 import { useResumeUrl } from '../hooks/useResumeUrl'
+import type { RouteId, ThemeMode } from '../types'
+
+interface NavbarProps {
+  route: RouteId
+  theme: ThemeMode
+  onToggleTheme: () => void
+}
 
 const NAV_ITEMS = [
   { id: 'home', key: 'nav.home', href: '#/' },
@@ -13,9 +20,9 @@ const NAV_ITEMS = [
   { id: 'publications', key: 'nav.publications', href: '#/publications' },
 ]
 
-export default function Navbar({ route, theme, onToggleTheme }) {
+export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
   const [open, setOpen] = useState(false)
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState<User | null>(null)
   const { t, i18n } = useTranslation()
   const resumeUrl = useResumeUrl()
 
@@ -100,14 +107,14 @@ export default function Navbar({ route, theme, onToggleTheme }) {
             <a
               href="#/account"
               aria-label={user ? t('nav.account') : t('nav.signIn')}
-              title={user ? user.email : t('nav.signIn')}
+              title={user?.email || t('nav.signIn')}
               className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors text-xs font-semibold ${
                 route === 'account'
                   ? 'text-accent border-[var(--accent)] bg-surface'
                   : 'border-rule text-muted hover:text-ink hover:bg-surface'
               }`}
             >
-              {userInitial || <User className="w-4 h-4" />}
+              {userInitial || <UserIcon className="w-4 h-4" />}
             </a>
 
             <button

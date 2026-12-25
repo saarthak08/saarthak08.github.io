@@ -1,6 +1,13 @@
 import { Smartphone } from 'lucide-react'
+import type { Project } from '../types'
 
-export default function ProjectCard({ project, showCategory = false, maxTech }) {
+interface ProjectCardProps {
+  project: Project
+  showCategory?: boolean
+  maxTech?: number
+}
+
+export default function ProjectCard({ project, showCategory = false, maxTech }: ProjectCardProps) {
   const techList = maxTech ? project.tech.slice(0, maxTech) : project.tech
   const Heading = showCategory ? 'h2' : 'h3'
 

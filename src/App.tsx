@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import { trackEvent } from './lib/firebase'
+import type { RouteId, ThemeMode } from './types'
 
 const Experience = lazy(() => import('./pages/Experience'))
 const Projects = lazy(() => import('./pages/Projects'))
@@ -12,9 +13,17 @@ const Publications = lazy(() => import('./pages/Publications'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Account = lazy(() => import('./pages/Account'))
 
-const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications', 'admin', 'account']
+const VALID_ROUTES: RouteId[] = [
+  'home',
+  'experience',
+  'projects',
+  'blog',
+  'publications',
+  'admin',
+  'account',
+]
 
-const ROUTE_META = {
+const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
   home: {
     title: 'Saarthak Gupta — Software Engineer',
     description:
@@ -49,10 +58,10 @@ const ROUTE_META = {
   },
 }
 
-function parseHash() {
+function parseHash(): RouteId {
   const raw = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase()
   if (raw === 'posts') return 'blog'
-  return VALID_ROUTES.includes(raw) ? raw : 'home'
+  return VALID_ROUTES.includes(raw as RouteId) ? (raw as RouteId) : 'home'
 }
 
 function PageLoader() {
@@ -60,10 +69,11 @@ function PageLoader() {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(parseHash)
-  const [theme, setTheme] = useState(() => {
+  const [route, setRoute] = useState<RouteId>(parseHash)
+  const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
-      return localStorage.getItem('theme') || 'dark'
+      const saved = localStorage.getItem('theme')
+      return saved === 'light' ? 'light' : 'dark'
     } catch {
       return 'dark'
     }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   createUserWithEmailAndPassword,
@@ -8,6 +8,7 @@ import {
   signInWithPopup,
   signOut,
   updateProfile,
+  type User,
 } from 'firebase/auth'
 import {
   BadgeCheck,
@@ -31,9 +32,9 @@ import { fetchUserBookmarks, saveUserBookmarks } from '../lib/firebaseService'
 import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
 
-function readLocalBookmarks() {
+function readLocalBookmarks(): string[] {
   try {
-    return JSON.parse(localStorage.getItem('bookmarks') || '[]')
+    return JSON.parse(localStorage.getItem('bookmarks') || '[]') as string[]
   } catch {
     return []
   }
@@ -41,8 +42,8 @@ function readLocalBookmarks() {
 
 export default function Account() {
   const { t } = useTranslation()
-  const [user, setUser] = useState(null)
-  const [mode, setMode] = useState('login') // login | signup
+  const [user, setUser] = useState<User | null>(null)
+  const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -50,7 +51,7 @@ export default function Account() {
   const [newName, setNewName] = useState('')
   const [feedback, setFeedback] = useState('')
   const [error, setError] = useState('')
-  const [bookmarks, setBookmarks] = useState(readLocalBookmarks)
+  const [bookmarks, setBookmarks] = useState<string[]>(readLocalBookmarks)
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -73,8 +74,9 @@ export default function Account() {
 
   const isAdmin = Boolean(user && user.emailVerified && user.email === ADMIN_EMAIL)
 
-  const handleAuth = async (e) => {
+  const handleAuth = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!auth) return
     setError('')
     setFeedback('')
     try {
@@ -94,33 +96,34 @@ export default function Account() {
       setEmail('')
       setPassword('')
     } catch (err) {
-      setError(err.message || 'Authentication failed.')
+      setError(err instanceof Error ? err.message : 'Authentication failed.')
     }
   }
 
   const handleGoogle = async () => {
+    if (!auth || !googleProvider) return
     setError('')
     setFeedback('')
     try {
       await signInWithPopup(auth, googleProvider)
       trackEvent('login', { method: 'google' })
     } catch (err) {
-      setError(err.message || 'Google sign-in failed.')
+      setError(err instanceof Error ? err.message : 'Google sign-in failed.')
     }
   }
 
-  const handleUpdateName = async (e) => {
+  const handleUpdateName = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!user || !newName.trim()) return
     setError('')
     setFeedback('')
     try {
       await updateProfile(user, { displayName: newName.trim() })
-      setUser({ ...user, displayName: newName.trim() })
+      setUser({ ...user, displayName: newName.trim() } as User)
       setEditingName(false)
       setFeedback('Display name updated.')
     } catch (err) {
-      setError(err.message || 'Could not update display name.')
+      setError(err instanceof Error ? err.message : 'Could not update display name.')
     }
   }
 
@@ -132,17 +135,17 @@ export default function Account() {
       await sendEmailVerification(auth.currentUser)
       setFeedback('Verification email sent. Check your inbox.')
     } catch (err) {
-      setError(err.message || 'Could not send verification email.')
+      setError(err instanceof Error ? err.message : 'Could not send verification email.')
     }
   }
 
   const handleRefreshUser = async () => {
     if (!auth?.currentUser) return
     await auth.currentUser.reload()
-    setUser({ ...auth.currentUser })
+    setUser({ ...auth.currentUser } as User)
   }
 
-  const removeBookmark = async (slug) => {
+  const removeBookmark = async (slug: string) => {
     const next = bookmarks.filter((id) => id !== slug)
     setBookmarks(next)
     try {
@@ -155,7 +158,7 @@ export default function Account() {
     }
   }
 
-  const resolveLabel = (slug) => {
+  const resolveLabel = (slug: string) => {
     const post = staticPosts.find((p) => p.slug === slug)
     if (post) return { title: post.title, type: t('nav.blog'), href: post.url || '#/blog' }
     const proj = profile.projects.find((p) => p.name === slug)
@@ -223,7 +226,7 @@ export default function Account() {
 
               <button
                 type="button"
-                onClick={() => signOut(auth)}
+                onClick={() => auth && signOut(auth)}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer w-full sm:w-auto shrink-0"
               >
                 <LogOut className="w-4 h-4" />

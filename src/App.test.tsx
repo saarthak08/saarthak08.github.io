@@ -54,12 +54,12 @@ describe('Portfolio App', () => {
 
     const bmBtn = screen.getByRole('button', { name: /Bookmark Feature Flags/i })
     fireEvent.click(bmBtn)
-    expect(JSON.parse(localStorage.getItem('bookmarks'))).toContain(
+    expect(JSON.parse(localStorage.getItem('bookmarks') || '[]')).toContain(
       'feature-flags-in-spring-boot-using-aop',
     )
 
     fireEvent.click(screen.getByRole('button', { name: /Remove bookmark for Feature Flags/i }))
-    expect(JSON.parse(localStorage.getItem('bookmarks'))).toEqual([])
+    expect(JSON.parse(localStorage.getItem('bookmarks') || '[]')).toEqual([])
   })
 
   it('renders saved bookmarks on account page', async () => {

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Markdown from 'react-markdown'
 import { useTranslation } from 'react-i18next'
-import { onAuthStateChanged } from 'firebase/auth'
+import { onAuthStateChanged, type User } from 'firebase/auth'
 import { ArrowUpRight, Bookmark, Eye, Heart, MessageSquare, Trash2 } from 'lucide-react'
+import type { BlogComment, Post, PostStats } from '../types'
 import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
 import { ADMIN_EMAIL, auth, isFirebaseConfigured, trackEvent } from '../lib/firebase'
@@ -18,9 +19,9 @@ import {
   saveUserBookmarks,
 } from '../lib/firebaseService'
 
-function getStoredList(key) {
+function getStoredList(key: string): string[] {
   try {
-    return JSON.parse(localStorage.getItem(key) || '[]')
+    return JSON.parse(localStorage.getItem(key) || '[]') as string[]
   } catch {
     return []
   }
@@ -28,16 +29,16 @@ function getStoredList(key) {
 
 export default function Blog() {
   const { t } = useTranslation()
-  const [posts, setPosts] = useState(staticPosts)
-  const [stats, setStats] = useState({})
-  const [commentsBySlug, setCommentsBySlug] = useState({})
-  const [commentDrafts, setCommentDrafts] = useState({})
-  const [replyingTo, setReplyingTo] = useState(null)
+  const [posts, setPosts] = useState<Post[]>(staticPosts)
+  const [stats, setStats] = useState<Record<string, PostStats>>({})
+  const [commentsBySlug, setCommentsBySlug] = useState<Record<string, BlogComment[]>>({})
+  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({})
+  const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const [replyDraft, setReplyDraft] = useState('')
-  const [user, setUser] = useState(null)
-  const [expandedSlug, setExpandedSlug] = useState(null)
-  const [likedSlugs, setLikedSlugs] = useState(() => getStoredList('likedPosts'))
-  const [bookmarks, setBookmarks] = useState(() => getStoredList('bookmarks'))
+  const [user, setUser] = useState<User | null>(null)
+  const [expandedSlug, setExpandedSlug] = useState<string | null>(null)
+  const [likedSlugs, setLikedSlugs] = useState<string[]>(() => getStoredList('likedPosts'))
+  const [bookmarks, setBookmarks] = useState<string[]>(() => getStoredList('bookmarks'))
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -56,15 +57,15 @@ export default function Blog() {
         if (active) setPosts(merged)
 
         const viewedKey = 'viewedPosts'
-        let viewed = []
+        let viewed: string[] = []
         try {
-          viewed = JSON.parse(sessionStorage.getItem(viewedKey) || '[]')
+          viewed = JSON.parse(sessionStorage.getItem(viewedKey) || '[]') as string[]
         } catch {
           viewed = []
         }
 
-        const nextStats = {}
-        const nextComments = {}
+        const nextStats: Record<string, PostStats> = {}
+        const nextComments: Record<string, BlogComment[]> = {}
         await Promise.all(
           merged.map(async (post) => {
             if (!viewed.includes(post.slug)) {
@@ -108,7 +109,7 @@ export default function Blog() {
     }
   }, [])
 
-  const handleLike = async (slug) => {
+  const handleLike = async (slug: string) => {
     if (!isFirebaseConfigured || likedSlugs.includes(slug)) return
     const updated = [...likedSlugs, slug]
     setLikedSlugs(updated)
@@ -128,7 +129,7 @@ export default function Blog() {
     }
   }
 
-  const handleBookmark = async (slug) => {
+  const handleBookmark = async (slug: string) => {
     const exists = bookmarks.includes(slug)
     const updated = exists ? bookmarks.filter((b) => b !== slug) : [...bookmarks, slug]
     setBookmarks(updated)
@@ -148,7 +149,7 @@ export default function Blog() {
     }
   }
 
-  const handleAddComment = async (e, slug) => {
+  const handleAddComment = async (e: FormEvent<HTMLFormElement>, slug: string) => {
     e.preventDefault()
     const text = (commentDrafts[slug] || '').trim()
     if (!user || !text) return
@@ -164,13 +165,13 @@ export default function Blog() {
     trackEvent('add_comment', { slug })
   }
 
-  const handleDeleteComment = async (slug, commentId) => {
+  const handleDeleteComment = async (slug: string, commentId: string) => {
     await deleteComment(commentId)
     const updated = await fetchComments(slug)
     setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
   }
 
-  const handleAddReply = async (e, slug, parentId) => {
+  const handleAddReply = async (e: FormEvent<HTMLFormElement>, slug: string, parentId: string) => {
     e.preventDefault()
     const text = replyDraft.trim()
     if (!user || !text) return
@@ -286,7 +287,7 @@ export default function Blog() {
 
               <p className="mt-4 text-base leading-relaxed text-muted max-w-3xl">{post.excerpt}</p>
 
-              {post.highlights?.length > 0 && (
+              {post.highlights && post.highlights.length > 0 && (
                 <ul className="mt-6 space-y-2 text-sm sm:text-[15px] leading-relaxed text-muted list-disc pl-5 max-w-3xl">
                   {post.highlights.map((item, i) => (
                     <li key={i}>{item}</li>

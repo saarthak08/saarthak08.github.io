@@ -8,7 +8,7 @@ vi.mock('../lib/firebase', () => ({
 }))
 
 vi.mock('../lib/firebaseService', () => ({
-  submitContactMessage: (...a) => mockSubmit(...a),
+  submitContactMessage: (...a: unknown[]) => mockSubmit(...a),
 }))
 
 import ContactSection from './ContactSection'

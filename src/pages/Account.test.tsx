@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
-const mockState = { user: null }
+const mockState: { user: Record<string, unknown> | null } = { user: null }
 const mockSignIn = vi.fn().mockResolvedValue(undefined)
 const mockSignUp = vi.fn().mockResolvedValue(undefined)
 const mockGoogle = vi.fn().mockResolvedValue(undefined)
@@ -18,16 +18,16 @@ vi.mock('../lib/firebase', () => ({
 }))
 
 vi.mock('firebase/auth', () => ({
-  onAuthStateChanged: (_a, cb) => {
+  onAuthStateChanged: (_a: unknown, cb: (u: unknown) => void) => {
     cb(mockState.user)
     return () => {}
   },
-  signInWithEmailAndPassword: (...a) => mockSignIn(...a),
-  createUserWithEmailAndPassword: (...a) => mockSignUp(...a),
-  signInWithPopup: (...a) => mockGoogle(...a),
-  signOut: (...a) => mockSignOut(...a),
-  sendEmailVerification: (...a) => mockSendVerification(...a),
-  updateProfile: (...a) => mockUpdateProfile(...a),
+  signInWithEmailAndPassword: (...a: unknown[]) => mockSignIn(...a),
+  createUserWithEmailAndPassword: (...a: unknown[]) => mockSignUp(...a),
+  signInWithPopup: (...a: unknown[]) => mockGoogle(...a),
+  signOut: (...a: unknown[]) => mockSignOut(...a),
+  sendEmailVerification: (...a: unknown[]) => mockSendVerification(...a),
+  updateProfile: (...a: unknown[]) => mockUpdateProfile(...a),
 }))
 
 vi.mock('../lib/firebaseService', () => ({
