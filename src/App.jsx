@@ -8,8 +8,10 @@ import Projects from './pages/Projects'
 import Blog from './pages/Blog'
 import Publications from './pages/Publications'
 import Admin from './pages/Admin'
+import Account from './pages/Account'
+import { trackEvent } from './lib/firebase'
 
-const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications', 'admin']
+const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications', 'admin', 'account']
 
 const ROUTE_META = {
   home: {
@@ -39,6 +41,10 @@ const ROUTE_META = {
   admin: {
     title: 'Admin — Saarthak Gupta',
     description: 'Site administration dashboard.',
+  },
+  account: {
+    title: 'Bookmarks & Account — Saarthak Gupta',
+    description: 'Saved posts, projects, and account sync settings.',
   },
 }
 
@@ -82,6 +88,7 @@ export default function App() {
     if (descriptionTag) {
       descriptionTag.setAttribute('content', meta.description)
     }
+    trackEvent('page_view', { page_path: `/#/${route}`, page_title: meta.title })
   }, [route])
 
   useEffect(() => {
@@ -112,6 +119,7 @@ export default function App() {
           {route === 'blog' && <Blog />}
           {route === 'publications' && <Publications />}
           {route === 'admin' && <Admin />}
+          {route === 'account' && <Account />}
         </main>
         <Footer />
       </div>

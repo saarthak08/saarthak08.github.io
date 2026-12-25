@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Eye, Heart } from 'lucide-react'
+import { ArrowUpRight, Bookmark, Eye, Heart } from 'lucide-react'
 import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
-import { isFirebaseConfigured } from '../lib/firebase'
+import { auth, isFirebaseConfigured, trackEvent } from '../lib/firebase'
 import {
   fetchPostStats,
   fetchPublishedPosts,
+  fetchUserBookmarks,
   incrementPostLike,
   incrementPostView,
+  saveUserBookmarks,
 } from '../lib/firebaseService'
 
-function getLikedSlugs() {
+function getStoredList(key) {
   try {
-    return JSON.parse(localStorage.getItem('likedPosts') || '[]')
+    return JSON.parse(localStorage.getItem(key) || '[]')
   } catch {
     return []
   }
@@ -21,7 +23,8 @@ function getLikedSlugs() {
 export default function Blog() {
   const [posts, setPosts] = useState(staticPosts)
   const [stats, setStats] = useState({})
-  const [likedSlugs, setLikedSlugs] = useState(getLikedSlugs)
+  const [likedSlugs, setLikedSlugs] = useState(() => getStoredList('likedPosts'))
+  const [bookmarks, setBookmarks] = useState(() => getStoredList('bookmarks'))
 
   useEffect(() => {
     if (!isFirebaseConfigured) return
@@ -92,8 +95,29 @@ export default function Blog() {
     try {
       localStorage.setItem('likedPosts', JSON.stringify(updated))
       await incrementPostLike(slug)
+      trackEvent('like_post', { slug })
     } catch {
       // keep optimistic UI clean
+    }
+  }
+
+  const handleBookmark = async (slug) => {
+    const exists = bookmarks.includes(slug)
+    const updated = exists ? bookmarks.filter((b) => b !== slug) : [...bookmarks, slug]
+    setBookmarks(updated)
+    try {
+      localStorage.setItem('bookmarks', JSON.stringify(updated))
+      const uid = auth?.currentUser?.uid
+      if (uid) {
+        const remote = await fetchUserBookmarks(uid)
+        const synced = exists
+          ? remote.filter((b) => b !== slug)
+          : Array.from(new Set([...remote, slug]))
+        await saveUserBookmarks(uid, synced)
+      }
+      trackEvent(exists ? 'remove_bookmark' : 'add_bookmark', { slug })
+    } catch {
+      // keep local bookmark state
     }
   }
 
@@ -136,26 +160,46 @@ export default function Blog() {
                   {post.platform} · {post.date} · {post.readTime}
                 </div>
 
-                {isFirebaseConfigured && postStats && (
-                  <div className="flex items-center gap-4 text-xs font-mono text-subtle">
-                    <span className="inline-flex items-center gap-1">
-                      <Eye className="w-3.5 h-3.5" />
-                      {postStats.views}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleLike(post.slug)}
-                      disabled={isLiked}
-                      aria-label={`Like ${post.title}`}
-                      className={`inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default ${
-                        isLiked ? 'text-accent' : 'hover:text-accent'
+                <div className="flex items-center gap-4 text-xs font-mono text-subtle">
+                  {isFirebaseConfigured && postStats && (
+                    <>
+                      <span className="inline-flex items-center gap-1">
+                        <Eye className="w-3.5 h-3.5" />
+                        {postStats.views}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleLike(post.slug)}
+                        disabled={isLiked}
+                        aria-label={`Like ${post.title}`}
+                        className={`inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default ${
+                          isLiked ? 'text-accent' : 'hover:text-accent'
+                        }`}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                        {postStats.likes}
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleBookmark(post.slug)}
+                    aria-label={
+                      bookmarks.includes(post.slug)
+                        ? `Remove bookmark for ${post.title}`
+                        : `Bookmark ${post.title}`
+                    }
+                    className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                      bookmarks.includes(post.slug) ? 'text-accent' : 'hover:text-accent'
+                    }`}
+                  >
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${
+                        bookmarks.includes(post.slug) ? 'fill-current' : ''
                       }`}
-                    >
-                      <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
-                      {postStats.likes}
-                    </button>
-                  </div>
-                )}
+                    />
+                  </button>
+                </div>
               </div>
 
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-snug">

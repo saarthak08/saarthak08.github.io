@@ -13,7 +13,8 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore'
-import { db, isFirebaseConfigured } from './firebase'
+import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage'
+import { db, isFirebaseConfigured, storage } from './firebase'
 
 function requireDb() {
   if (!isFirebaseConfigured || !db) {
@@ -21,6 +22,15 @@ function requireDb() {
   }
   return db
 }
+
+function requireStorage() {
+  if (!isFirebaseConfigured || !storage) {
+    throw new Error('Firebase Storage is not configured.')
+  }
+  return storage
+}
+
+// ---------- Contact Messages ----------
 
 export async function submitContactMessage({ name, email, message }) {
   const firestore = requireDb()
@@ -43,6 +53,8 @@ export async function deleteContactMessage(id) {
   const firestore = requireDb()
   await deleteDoc(doc(firestore, 'messages', id))
 }
+
+// ---------- Blog Posts CMS ----------
 
 export async function fetchPublishedPosts() {
   if (!isFirebaseConfigured || !db) return []
@@ -94,17 +106,19 @@ export async function savePost(post, id = null) {
     return id
   }
 
-  const ref = await addDoc(collection(firestore, 'posts'), {
+  const refDoc = await addDoc(collection(firestore, 'posts'), {
     ...payload,
     createdAt: serverTimestamp(),
   })
-  return ref.id
+  return refDoc.id
 }
 
 export async function deletePost(id) {
   const firestore = requireDb()
   await deleteDoc(doc(firestore, 'posts', id))
 }
+
+// ---------- Blog Post Stats ----------
 
 export async function fetchPostStats(slug) {
   if (!isFirebaseConfigured || !db) return { views: 0, likes: 0 }
@@ -122,4 +136,91 @@ export async function incrementPostView(slug) {
 export async function incrementPostLike(slug) {
   if (!isFirebaseConfigured || !db) return
   await setDoc(doc(db, 'postStats', slug), { likes: increment(1) }, { merge: true })
+}
+
+// ---------- Private Admin Notes & Attachments ----------
+
+export async function fetchNotes() {
+  const firestore = requireDb()
+  const q = query(collection(firestore, 'notes'), orderBy('updatedAt', 'desc'))
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+}
+
+export async function saveNote(note, files = [], id = null) {
+  const firestore = requireDb()
+  let noteId = id
+  const existingAttachments = Array.isArray(note.attachments) ? note.attachments : []
+
+  if (!noteId) {
+    const created = await addDoc(collection(firestore, 'notes'), {
+      title: note.title.trim(),
+      content: (note.content || '').trim(),
+      attachments: existingAttachments,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    })
+    noteId = created.id
+  }
+
+  let uploaded = []
+  if (files.length > 0) {
+    const bucket = requireStorage()
+    uploaded = await Promise.all(
+      files.map(async (file) => {
+        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
+        const path = `notes/${noteId}/${safeName}`
+        const fileRef = ref(bucket, path)
+        await uploadBytes(fileRef, file)
+        const url = await getDownloadURL(fileRef)
+        return {
+          name: file.name,
+          path,
+          url,
+          size: file.size,
+          type: file.type || 'application/octet-stream',
+        }
+      }),
+    )
+  }
+
+  await updateDoc(doc(firestore, 'notes', noteId), {
+    title: note.title.trim(),
+    content: (note.content || '').trim(),
+    attachments: [...existingAttachments, ...uploaded],
+    updatedAt: serverTimestamp(),
+  })
+
+  return noteId
+}
+
+export async function deleteNote(note) {
+  const firestore = requireDb()
+  const attachments = Array.isArray(note.attachments) ? note.attachments : []
+
+  if (attachments.length > 0 && storage) {
+    await Promise.all(
+      attachments.map((att) => deleteObject(ref(storage, att.path)).catch(() => {})),
+    )
+  }
+
+  await deleteDoc(doc(firestore, 'notes', note.id))
+}
+
+// ---------- User Bookmarks ----------
+
+export async function fetchUserBookmarks(uid) {
+  if (!isFirebaseConfigured || !db || !uid) return []
+  const snap = await getDoc(doc(db, 'users', uid, 'data', 'bookmarks'))
+  if (!snap.exists()) return []
+  return Array.isArray(snap.data().items) ? snap.data().items : []
+}
+
+export async function saveUserBookmarks(uid, items) {
+  if (!isFirebaseConfigured || !db || !uid) return
+  await setDoc(
+    doc(db, 'users', uid, 'data', 'bookmarks'),
+    { items, updatedAt: serverTimestamp() },
+    { merge: true },
+  )
 }

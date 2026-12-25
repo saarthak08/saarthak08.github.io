@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download, Menu, Moon, Sun, X } from 'lucide-react'
+import { Bookmark, Download, Menu, Moon, Sun, X } from 'lucide-react'
 import { profile } from '../data/profile'
 
 const NAV_ITEMS = [
@@ -52,6 +52,18 @@ export default function Navbar({ route, theme, onToggleTheme }) {
             >
               <Download className="w-3.5 h-3.5" />
               Resume
+            </a>
+
+            <a
+              href="#/account"
+              aria-label="Bookmarks and account"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule transition-colors ${
+                route === 'account'
+                  ? 'text-accent border-[var(--accent)]'
+                  : 'text-muted hover:text-ink hover:bg-surface'
+              }`}
+            >
+              <Bookmark className="w-4 h-4" />
             </a>
 
             <button
