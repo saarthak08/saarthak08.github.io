@@ -7,7 +7,7 @@ const mockSetDoc = vi.fn().mockResolvedValue(undefined)
 const mockGetDoc = vi.fn()
 const mockGetDocs = vi.fn()
 
-vi.mock('./firebase', () => ({
+vi.mock('../firebase', () => ({
   db: {},
   isFirebaseConfigured: true,
 }))
@@ -47,7 +47,7 @@ import {
   savePost,
   saveUserBookmarks,
   submitContactMessage,
-} from './firebaseService'
+} from '../firebaseService'
 
 describe('firebaseService', () => {
   beforeEach(() => {

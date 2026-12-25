@@ -35,7 +35,7 @@ export default function Publications() {
               <a
                 href={pub.scholarUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
               >
                 {t('publications.googleScholar')}
@@ -44,7 +44,7 @@ export default function Publications() {
               <a
                 href={pub.demoUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page transition-colors"
               >
                 {t('publications.openWebApp')}
@@ -53,7 +53,7 @@ export default function Publications() {
                 <a
                   href={pub.playStoreUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page transition-colors"
                 >
                   <Smartphone className="w-4 h-4 text-accent" />
@@ -63,7 +63,7 @@ export default function Publications() {
               <a
                 href={pub.codeUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-muted hover:text-ink hover:bg-page transition-colors"
               >
                 {t('publications.sourceCode')}
