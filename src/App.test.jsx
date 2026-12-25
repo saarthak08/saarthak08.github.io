@@ -12,6 +12,13 @@ describe('Portfolio App', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Saarthak Gupta' })).toBeInTheDocument()
     expect(screen.getByText(/Software Engineer II @ Addepar/i)).toBeInTheDocument()
+    expect(document.title).toBe('Saarthak Gupta — Software Engineer')
+  })
+
+  it('renders an accessible skip-to-content link', () => {
+    render(<App />)
+    const skipLink = screen.getByRole('link', { name: /Skip to content/i })
+    expect(skipLink).toHaveAttribute('href', '#main-content')
   })
 
   it('toggles between dark and light themes', () => {
@@ -19,13 +26,19 @@ describe('Portfolio App', () => {
     const root = document.documentElement
     expect(root.classList.contains('dark')).toBe(true)
 
-    const toggle = screen.getByRole('button', { name: /Switch to light mode/i })
-    fireEvent.click(toggle)
+    fireEvent.click(screen.getByRole('button', { name: /Switch to light mode/i }))
     expect(root.classList.contains('dark')).toBe(false)
 
-    const toggleBack = screen.getByRole('button', { name: /Switch to dark mode/i })
-    fireEvent.click(toggleBack)
+    fireEvent.click(screen.getByRole('button', { name: /Switch to dark mode/i }))
     expect(root.classList.contains('dark')).toBe(true)
+  })
+
+  it('renders the experience page with Addepar and Hatio roles', () => {
+    window.location.hash = '#/experience'
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Experience' })).toBeInTheDocument()
+    expect(screen.getByText('Addepar Inc.')).toBeInTheDocument()
+    expect(document.title).toBe('Experience — Saarthak Gupta')
   })
 
   it('renders the blog page with the DEV.to article', () => {
@@ -34,6 +47,7 @@ describe('Portfolio App', () => {
     expect(
       screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
+    expect(document.title).toBe('Writing — Saarthak Gupta')
   })
 
   it('filters projects by category', () => {
