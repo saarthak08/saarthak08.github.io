@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowUpRight, Smartphone } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
+import ProjectCard from '../components/ProjectCard'
 import { profile } from '../data/profile'
 
 const CATEGORIES = ['All', 'Mobile & Research', 'Full-Stack', 'Backend', 'Blockchain']
@@ -45,10 +46,9 @@ export default function Projects() {
               onClick={() => setActive(category)}
               className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                 isActive
-                  ? 'text-white'
+                  ? 'btn-primary'
                   : 'border border-rule text-muted hover:text-ink hover:bg-surface'
               }`}
-              style={isActive ? { backgroundColor: '#2563eb' } : undefined}
             >
               {category}
             </button>
@@ -58,56 +58,7 @@ export default function Projects() {
 
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filtered.map((project) => (
-          <article
-            key={project.name}
-            className="rounded-xl border border-rule bg-surface/60 p-6 flex flex-col justify-between transition-colors hover:border-[var(--accent)]"
-          >
-            <div>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-mono text-xs text-accent">{project.category}</span>
-                {project.stars > 0 && (
-                  <span className="font-mono text-xs text-subtle">{project.stars}★</span>
-                )}
-              </div>
-              <h2 className="mt-2 font-display text-xl font-semibold text-ink">{project.title}</h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">{project.description}</p>
-            </div>
-
-            <div className="mt-5 pt-4 border-t border-rule space-y-3">
-              <p className="font-mono text-xs text-subtle">{project.tech.join(' · ')}</p>
-              <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="link-underline text-ink"
-                >
-                  Source
-                </a>
-                {project.demo && (
-                  <a
-                    href={project.demo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="link-underline text-accent"
-                  >
-                    Web App ↗
-                  </a>
-                )}
-                {project.playStore && (
-                  <a
-                    href={project.playStore}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="link-underline text-accent inline-flex items-center gap-1"
-                  >
-                    <Smartphone className="w-3.5 h-3.5" />
-                    Play Store
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
+          <ProjectCard key={project.name} project={project} showCategory />
         ))}
       </div>
     </div>
