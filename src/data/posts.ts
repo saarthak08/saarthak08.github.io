@@ -1,4 +1,6 @@
-export const posts = [
+import type { Post } from '../types'
+
+export const posts: Post[] = [
   {
     slug: 'feature-flags-in-spring-boot-using-aop',
     title: 'Feature Flags in Spring Boot using Aspect-Oriented Programming',

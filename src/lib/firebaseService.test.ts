@@ -6,37 +6,26 @@ const mockDeleteDoc = vi.fn().mockResolvedValue(undefined)
 const mockSetDoc = vi.fn().mockResolvedValue(undefined)
 const mockGetDoc = vi.fn()
 const mockGetDocs = vi.fn()
-const mockUploadBytes = vi.fn().mockResolvedValue(undefined)
-const mockGetDownloadURL = vi.fn().mockResolvedValue('https://example.com/file.pdf')
-const mockDeleteObject = vi.fn().mockResolvedValue(undefined)
 
 vi.mock('./firebase', () => ({
   db: {},
-  storage: {},
   isFirebaseConfigured: true,
 }))
 
 vi.mock('firebase/firestore', () => ({
-  addDoc: (...a) => mockAddDoc(...a),
-  collection: (_db, ...parts) => parts.join('/'),
-  deleteDoc: (...a) => mockDeleteDoc(...a),
-  doc: (_db, ...parts) => parts.join('/'),
-  getDoc: (...a) => mockGetDoc(...a),
-  getDocs: (...a) => mockGetDocs(...a),
-  increment: (n) => n,
-  orderBy: (...a) => a,
-  query: (...a) => a,
+  addDoc: (...a: unknown[]) => mockAddDoc(...a),
+  collection: (_db: unknown, ...parts: string[]) => parts.join('/'),
+  deleteDoc: (...a: unknown[]) => mockDeleteDoc(...a),
+  doc: (_db: unknown, ...parts: string[]) => parts.join('/'),
+  getDoc: (...a: unknown[]) => mockGetDoc(...a),
+  getDocs: (...a: unknown[]) => mockGetDocs(...a),
+  increment: (n: number) => n,
+  orderBy: (...a: unknown[]) => a,
+  query: (...a: unknown[]) => a,
   serverTimestamp: () => 'TS',
-  setDoc: (...a) => mockSetDoc(...a),
-  updateDoc: (...a) => mockUpdateDoc(...a),
-  where: (...a) => a,
-}))
-
-vi.mock('firebase/storage', () => ({
-  deleteObject: (...a) => mockDeleteObject(...a),
-  getDownloadURL: (...a) => mockGetDownloadURL(...a),
-  ref: (_s, path) => path,
-  uploadBytes: (...a) => mockUploadBytes(...a),
+  setDoc: (...a: unknown[]) => mockSetDoc(...a),
+  updateDoc: (...a: unknown[]) => mockUpdateDoc(...a),
+  where: (...a: unknown[]) => a,
 }))
 
 import {
@@ -51,11 +40,13 @@ import {
   fetchNotes,
   fetchPostStats,
   fetchPublishedPosts,
+  fetchResumeUrl,
   fetchUserBookmarks,
   incrementPostLike,
   incrementPostView,
   saveNote,
   savePost,
+  saveResumeUrl,
   saveUserBookmarks,
   submitContactMessage,
 } from './firebaseService'
@@ -68,7 +59,7 @@ describe('firebaseService', () => {
     })
     mockGetDoc.mockResolvedValue({
       exists: () => true,
-      data: () => ({ views: 10, likes: 3, items: ['slug-a'] }),
+      data: () => ({ views: 10, likes: 3, items: ['slug-a'], url: 'https://example.com/cv.pdf' }),
     })
   })
 
@@ -90,15 +81,33 @@ describe('firebaseService', () => {
     const id = await savePost({
       slug: 's',
       title: 'T',
+      platform: 'Blog',
+      date: '',
+      readTime: '',
+      url: '',
       excerpt: 'E',
       body: '# MD',
       tags: 'java, spring',
       highlights: 'h1\nh2',
+      snippet: '',
       published: true,
     })
     expect(id).toBe('new-id')
     await savePost(
-      { slug: 's', title: 'T2', excerpt: 'E', tags: ['a'], highlights: ['b'], published: false },
+      {
+        slug: 's',
+        title: 'T2',
+        platform: 'Blog',
+        date: '',
+        readTime: '',
+        url: '',
+        excerpt: 'E',
+        body: '',
+        tags: ['a'],
+        highlights: ['b'],
+        snippet: '',
+        published: false,
+      },
       'p1',
     )
     expect(mockUpdateDoc).toHaveBeenCalled()
@@ -127,7 +136,7 @@ describe('firebaseService', () => {
     expect(mockDeleteDoc).toHaveBeenCalledWith('notes/n1')
   })
 
-  it('manages user bookmarks and blog comments', async () => {
+  it('manages user bookmarks, blog comments, and resume config', async () => {
     expect(await fetchUserBookmarks('u1')).toEqual(['slug-a'])
     await saveUserBookmarks('u1', ['slug-a', 'slug-b'])
     expect(mockSetDoc).toHaveBeenCalled()
@@ -143,5 +152,8 @@ describe('firebaseService', () => {
     })
     await deleteComment('c1')
     expect(mockDeleteDoc).toHaveBeenCalledWith('comments/c1')
+    expect(await fetchResumeUrl('/fallback.pdf')).toBe('https://example.com/cv.pdf')
+    await saveResumeUrl('https://example.com/new.pdf')
+    expect(mockSetDoc).toHaveBeenCalled()
   })
 })

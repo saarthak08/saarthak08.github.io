@@ -1,7 +1,7 @@
-import { getAnalytics, isSupported, logEvent } from 'firebase/analytics'
+import { getAnalytics, isSupported, logEvent, type Analytics } from 'firebase/analytics'
 import { initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth'
+import { getFirestore, type Firestore } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -19,10 +19,10 @@ export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId,
 )
 
-let db = null
-let auth = null
-let googleProvider = null
-let analyticsPromise = null
+let db: Firestore | null = null
+let auth: Auth | null = null
+let googleProvider: GoogleAuthProvider | null = null
+let analyticsPromise: Promise<Analytics | null> | null = null
 
 if (isFirebaseConfigured) {
   const app = initializeApp(firebaseConfig)
@@ -37,7 +37,7 @@ if (isFirebaseConfigured) {
   }
 }
 
-export async function trackEvent(name, params = {}) {
+export async function trackEvent(name: string, params: Record<string, unknown> = {}) {
   if (!analyticsPromise) return
   try {
     const analytics = await analyticsPromise

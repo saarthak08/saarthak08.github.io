@@ -9,6 +9,8 @@ const sampleProject = {
   description: 'Cross-platform Flutter app for rock slope assessment.',
   tech: ['Flutter', 'Dart', 'Web', 'Android', 'Research'],
   stars: 2,
+  language: 'Dart',
+  featured: true,
   github: 'https://github.com/saarthak08/q-slope-calculator',
   demo: 'https://saarthak08.github.io/q-slope-calculator/',
   playStore: 'https://play.google.com/store/apps/details?id=in.sg.q_slope_calculator',

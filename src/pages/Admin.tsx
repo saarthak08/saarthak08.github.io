@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Markdown from 'react-markdown'
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
 import { LogIn, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import type { ContactMessage, NoteFormData, Post, PostFormData, PrivateNote } from '../types'
 import { ADMIN_EMAIL, auth, googleProvider, isFirebaseConfigured } from '../lib/firebase'
 import {
   deleteContactMessage,
@@ -17,7 +18,7 @@ import {
 } from '../lib/firebaseService'
 import { profile } from '../data/profile'
 
-const EMPTY_POST = {
+const EMPTY_POST: PostFormData = {
   slug: '',
   title: '',
   platform: 'Blog',
@@ -32,22 +33,22 @@ const EMPTY_POST = {
   published: true,
 }
 
-const EMPTY_NOTE = {
+const EMPTY_NOTE: NoteFormData = {
   title: '',
   content: '',
 }
 
 export default function Admin() {
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured)
-  const [tab, setTab] = useState('posts')
-  const [posts, setPosts] = useState([])
-  const [messages, setMessages] = useState([])
-  const [notes, setNotes] = useState([])
-  const [editingId, setEditingId] = useState(null)
-  const [editingNoteId, setEditingNoteId] = useState(null)
-  const [form, setForm] = useState(EMPTY_POST)
-  const [noteForm, setNoteForm] = useState(EMPTY_NOTE)
+  const [tab, setTab] = useState<'posts' | 'notes' | 'messages' | 'resume'>('posts')
+  const [posts, setPosts] = useState<Post[]>([])
+  const [messages, setMessages] = useState<ContactMessage[]>([])
+  const [notes, setNotes] = useState<PrivateNote[]>([])
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
+  const [form, setForm] = useState<PostFormData>(EMPTY_POST)
+  const [noteForm, setNoteForm] = useState<NoteFormData>(EMPTY_NOTE)
   const [savingNote, setSavingNote] = useState(false)
   const [resumeUrl, setResumeUrl] = useState(profile.resumeUrl)
   const [savingResume, setSavingResume] = useState(false)
@@ -138,7 +139,7 @@ export default function Admin() {
         </div>
         <button
           type="button"
-          onClick={() => signInWithPopup(auth, googleProvider)}
+          onClick={() => auth && googleProvider && signInWithPopup(auth, googleProvider)}
           className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
         >
           <LogIn className="w-4 h-4" />
@@ -157,7 +158,7 @@ export default function Admin() {
         </p>
         <button
           type="button"
-          onClick={() => signOut(auth)}
+          onClick={() => auth && signOut(auth)}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
@@ -167,7 +168,7 @@ export default function Admin() {
     )
   }
 
-  const handleSavePost = async (e) => {
+  const handleSavePost = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFeedback('')
     try {
@@ -177,12 +178,12 @@ export default function Admin() {
       setFeedback('Post saved.')
       await loadData()
     } catch (err) {
-      setFeedback(err.message)
+      setFeedback(err instanceof Error ? err.message : 'Could not save post.')
     }
   }
 
-  const handleEditPost = (post) => {
-    setEditingId(post.id)
+  const handleEditPost = (post: Post) => {
+    setEditingId(post.id || null)
     setForm({
       slug: post.slug || '',
       title: post.title || '',
@@ -199,7 +200,7 @@ export default function Admin() {
     })
   }
 
-  const handleSaveNote = async (e) => {
+  const handleSaveNote = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFeedback('')
     setSavingNote(true)
@@ -210,13 +211,13 @@ export default function Admin() {
       setFeedback('Note saved.')
       await loadData()
     } catch (err) {
-      setFeedback(err.message)
+      setFeedback(err instanceof Error ? err.message : 'Could not save note.')
     } finally {
       setSavingNote(false)
     }
   }
 
-  const handleEditNote = (note) => {
+  const handleEditNote = (note: PrivateNote) => {
     setEditingNoteId(note.id)
     setNoteForm({
       title: note.title || '',
@@ -235,7 +236,7 @@ export default function Admin() {
         </div>
         <button
           type="button"
-          onClick={() => signOut(auth)}
+          onClick={() => auth && signOut(auth)}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface cursor-pointer self-start"
         >
           <LogOut className="w-4 h-4" />
@@ -245,10 +246,10 @@ export default function Admin() {
 
       <div className="flex flex-wrap gap-2 border-b border-rule pb-4">
         {[
-          { id: 'posts', label: `Posts (${posts.length})` },
-          { id: 'notes', label: `Private Notes (${notes.length})` },
-          { id: 'messages', label: `Messages (${messages.length})` },
-          { id: 'resume', label: 'Resume' },
+          { id: 'posts' as const, label: `Posts (${posts.length})` },
+          { id: 'notes' as const, label: `Private Notes (${notes.length})` },
+          { id: 'messages' as const, label: `Messages (${messages.length})` },
+          { id: 'resume' as const, label: 'Resume' },
         ].map((t) => (
           <button
             key={t.id}
@@ -426,7 +427,7 @@ export default function Admin() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => deletePost(post.id).then(loadData)}
+                    onClick={() => post.id && deletePost(post.id).then(loadData)}
                     className="p-2 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer"
                     aria-label="Delete post"
                   >
@@ -582,7 +583,7 @@ export default function Admin() {
                 await saveResumeUrl(resumeUrl)
                 setFeedback('Resume URL updated.')
               } catch (err) {
-                setFeedback(err.message)
+                setFeedback(err instanceof Error ? err.message : 'Could not update resume URL.')
               } finally {
                 setSavingResume(false)
               }

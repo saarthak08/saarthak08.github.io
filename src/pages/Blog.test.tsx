@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
-const mockState = { user: null }
+const mockState: { user: Record<string, unknown> | null } = { user: null }
 const mockIncrementLike = vi.fn().mockResolvedValue(undefined)
 const mockAddComment = vi.fn().mockResolvedValue('c2')
 const mockDeleteComment = vi.fn().mockResolvedValue(undefined)
@@ -23,7 +23,7 @@ vi.mock('../lib/firebase', () => ({
 }))
 
 vi.mock('firebase/auth', () => ({
-  onAuthStateChanged: (_a, cb) => {
+  onAuthStateChanged: (_a: unknown, cb: (u: unknown) => void) => {
     cb(mockState.user)
     return () => {}
   },
@@ -46,10 +46,10 @@ vi.mock('../lib/firebaseService', () => ({
   ]),
   fetchPostStats: vi.fn().mockResolvedValue({ views: 42, likes: 5 }),
   incrementPostView: vi.fn().mockResolvedValue(undefined),
-  incrementPostLike: (...a) => mockIncrementLike(...a),
-  fetchComments: (...a) => mockFetchComments(...a),
-  addComment: (...a) => mockAddComment(...a),
-  deleteComment: (...a) => mockDeleteComment(...a),
+  incrementPostLike: (...a: unknown[]) => mockIncrementLike(...a),
+  fetchComments: (...a: unknown[]) => mockFetchComments(...a),
+  addComment: (...a: unknown[]) => mockAddComment(...a),
+  deleteComment: (...a: unknown[]) => mockDeleteComment(...a),
   fetchUserBookmarks: vi.fn().mockResolvedValue([]),
   saveUserBookmarks: vi.fn().mockResolvedValue(undefined),
 }))

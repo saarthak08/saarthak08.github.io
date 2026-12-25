@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Copy, Mail, Send } from 'lucide-react'
 import { profile } from '../data/profile'
@@ -22,7 +22,7 @@ export default function ContactSection() {
     }
   }
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setStatus('sending')
     setErrorMsg('')
@@ -45,7 +45,8 @@ export default function ContactSection() {
       setForm({ name: '', email: '', message: '' })
     } catch (err) {
       setStatus('error')
-      setErrorMsg(err.message || 'Could not send message. Please email me directly.')
+      const message = err instanceof Error ? err.message : undefined
+      setErrorMsg(message || 'Could not send message. Please email me directly.')
     }
   }
 

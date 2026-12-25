@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
-const mockState = { user: null }
+const mockState: { user: Record<string, unknown> | null } = { user: null }
 const mockSignInWithPopup = vi.fn().mockResolvedValue(undefined)
 const mockSignOut = vi.fn().mockResolvedValue(undefined)
 const mockSavePost = vi.fn().mockResolvedValue('p1')
@@ -18,12 +18,12 @@ vi.mock('../lib/firebase', () => ({
 }))
 
 vi.mock('firebase/auth', () => ({
-  onAuthStateChanged: (_auth, cb) => {
+  onAuthStateChanged: (_auth: unknown, cb: (u: unknown) => void) => {
     cb(mockState.user)
     return () => {}
   },
-  signInWithPopup: (...a) => mockSignInWithPopup(...a),
-  signOut: (...a) => mockSignOut(...a),
+  signInWithPopup: (...a: unknown[]) => mockSignInWithPopup(...a),
+  signOut: (...a: unknown[]) => mockSignOut(...a),
 }))
 
 vi.mock('../lib/firebaseService', () => ({
@@ -38,11 +38,11 @@ vi.mock('../lib/firebaseService', () => ({
   fetchNotes: vi
     .fn()
     .mockResolvedValue([{ id: 'n1', title: 'My Note', content: 'Secret', attachments: [] }]),
-  savePost: (...a) => mockSavePost(...a),
-  deletePost: (...a) => mockDeletePost(...a),
-  saveNote: (...a) => mockSaveNote(...a),
-  deleteNote: (...a) => mockDeleteNote(...a),
-  deleteContactMessage: (...a) => mockDeleteMessage(...a),
+  savePost: (...a: unknown[]) => mockSavePost(...a),
+  deletePost: (...a: unknown[]) => mockDeletePost(...a),
+  saveNote: (...a: unknown[]) => mockSaveNote(...a),
+  deleteNote: (...a: unknown[]) => mockDeleteNote(...a),
+  deleteContactMessage: (...a: unknown[]) => mockDeleteMessage(...a),
   fetchResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
   saveResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
 }))
