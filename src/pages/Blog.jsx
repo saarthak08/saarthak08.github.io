@@ -200,7 +200,7 @@ export default function Blog() {
           return (
             <article
               key={post.slug}
-              className="rounded-xl border border-rule bg-surface/60 p-7 sm:p-9"
+              className="rounded-xl border border-rule bg-surface/60 p-5 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="font-mono text-xs text-subtle">
@@ -357,7 +357,7 @@ export default function Blog() {
                     </div>
                   )}
 
-                  {user ? (
+                  {user && user.emailVerified ? (
                     <form
                       onSubmit={(e) => handleAddComment(e, post.slug)}
                       className="flex flex-col sm:flex-row gap-2"
@@ -380,6 +380,13 @@ export default function Blog() {
                         {t('blog.postComment')}
                       </button>
                     </form>
+                  ) : user ? (
+                    <p className="text-xs text-muted">
+                      Please verify your email to comment.{' '}
+                      <a href="#/account" className="link-underline text-accent font-medium">
+                        {t('nav.account')}
+                      </a>
+                    </p>
                   ) : (
                     <p className="text-xs text-muted">
                       {t('blog.signInToComment')}{' '}
