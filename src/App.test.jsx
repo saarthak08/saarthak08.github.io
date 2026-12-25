@@ -50,7 +50,7 @@ describe('Portfolio App', () => {
     expect(
       await screen.findByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
-    expect(document.title).toBe('Blog — Saarthak Gupta')
+    expect(document.title).toBe('Posts — Saarthak Gupta')
 
     const bmBtn = screen.getByRole('button', { name: /Bookmark Feature Flags/i })
     fireEvent.click(bmBtn)
