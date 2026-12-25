@@ -133,8 +133,14 @@ describe('firebaseService', () => {
     await saveUserBookmarks('u1', ['slug-a', 'slug-b'])
     expect(mockSetDoc).toHaveBeenCalled()
     expect(await fetchComments('s')).toHaveLength(1)
-    await addComment({ slug: 's', uid: 'u1', authorEmail: 'a@b.com', text: ' Nice! ' })
-    expect(mockAddDoc).toHaveBeenCalled()
+    await addComment({ slug: 's', uid: 'u1', authorName: 'Saarthak', text: ' Nice! ' })
+    expect(mockAddDoc).toHaveBeenCalledWith('comments', {
+      slug: 's',
+      uid: 'u1',
+      authorName: 'Saarthak',
+      text: 'Nice!',
+      createdAt: 'TS',
+    })
     await deleteComment('c1')
     expect(mockDeleteDoc).toHaveBeenCalledWith('comments/c1')
   })

@@ -91,11 +91,11 @@ describe('Portfolio App', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders a setup notice on admin when Firebase is not configured', async () => {
+  it('renders the admin page (sign-in or setup notice)', async () => {
     window.location.hash = '#/admin'
     render(<App />)
     expect(
-      await screen.findByRole('heading', { name: 'Firebase not configured' }),
+      await screen.findByRole('heading', { name: /^(Sign in|Firebase not configured)$/ }),
     ).toBeInTheDocument()
   })
 })

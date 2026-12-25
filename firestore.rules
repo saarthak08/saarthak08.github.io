@@ -43,7 +43,8 @@ service cloud.firestore {
         && request.resource.data.email.size() <= 160
         && request.resource.data.message is string
         && request.resource.data.message.size() >= 1
-        && request.resource.data.message.size() <= 2000;
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.createdAt == request.time;
       allow read, update, delete: if isAdmin();
     }
 
@@ -52,15 +53,22 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Blog comments: public read, signed-in create, author or admin delete
+    // Blog comments: public read (no PII/emails stored), signed-in create, author or admin delete
     match /comments/{commentId} {
       allow read: if true;
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['slug', 'uid', 'authorName', 'authorEmail', 'text', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['slug', 'uid', 'authorName', 'text', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug is string
+        && request.resource.data.slug.size() >= 1
+        && request.resource.data.slug.size() <= 150
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() >= 1
+        && request.resource.data.authorName.size() <= 100
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1
-        && request.resource.data.text.size() <= 1000;
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.createdAt == request.time;
       allow delete: if request.auth != null
         && (resource.data.uid == request.auth.uid || isAdmin());
       allow update: if false;

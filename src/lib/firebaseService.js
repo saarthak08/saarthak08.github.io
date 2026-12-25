@@ -239,13 +239,12 @@ export async function fetchComments(slug) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
-export async function addComment({ slug, uid, authorName, authorEmail, text }) {
+export async function addComment({ slug, uid, authorName, text }) {
   const firestore = requireDb()
   const refDoc = await addDoc(collection(firestore, 'comments'), {
     slug,
     uid,
-    authorName: authorName || authorEmail.split('@')[0],
-    authorEmail,
+    authorName: (authorName || 'Reader').slice(0, 100),
     text: text.trim(),
     createdAt: serverTimestamp(),
   })
