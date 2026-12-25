@@ -43,6 +43,9 @@ vi.mock('../lib/firebaseService', () => ({
   saveNote: (...a) => mockSaveNote(...a),
   deleteNote: (...a) => mockDeleteNote(...a),
   deleteContactMessage: (...a) => mockDeleteMessage(...a),
+  fetchResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
+  saveResumeUrl: vi.fn().mockResolvedValue('/Saarthak_Gupta_Resume.pdf'),
+  uploadResumeFile: vi.fn().mockResolvedValue('https://example.com/resume.pdf'),
 }))
 
 import Admin from './Admin'

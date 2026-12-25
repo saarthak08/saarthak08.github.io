@@ -255,3 +255,37 @@ export async function deleteComment(id) {
   const firestore = requireDb()
   await deleteDoc(doc(firestore, 'comments', id))
 }
+
+// ---------- Resume Config (Firestore + optional Storage) ----------
+
+export async function fetchResumeUrl(fallbackUrl) {
+  if (!isFirebaseConfigured || !db) return fallbackUrl
+  try {
+    const snap = await getDoc(doc(db, 'siteConfig', 'resume'))
+    if (snap.exists() && snap.data().url) {
+      return snap.data().url
+    }
+  } catch {
+    // fallback gracefully
+  }
+  return fallbackUrl
+}
+
+export async function saveResumeUrl(url) {
+  const firestore = requireDb()
+  await setDoc(
+    doc(firestore, 'siteConfig', 'resume'),
+    { url: url.trim(), updatedAt: serverTimestamp() },
+    { merge: true },
+  )
+  return url.trim()
+}
+
+export async function uploadResumeFile(file) {
+  const bucket = requireStorage()
+  const fileRef = ref(bucket, 'site/Saarthak_Gupta_Resume.pdf')
+  await uploadBytes(fileRef, file)
+  const url = await getDownloadURL(fileRef)
+  await saveResumeUrl(url)
+  return url
+}

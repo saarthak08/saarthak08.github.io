@@ -123,18 +123,30 @@ export default function Account() {
           <p className="text-sm text-muted">{t('account.notConfigured')}</p>
         ) : user ? (
           <div className="rounded-xl border border-rule bg-surface/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="text-sm space-y-1">
-              <p className="font-medium text-ink">{t('account.signedIn')}</p>
-              <p className="text-muted font-mono text-xs">{user.email}</p>
-              {isAdmin && (
-                <a
-                  href="#/admin"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline pt-1"
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  {t('account.adminDashboard')}
-                </a>
-              )}
+            <div className="flex items-center gap-4">
+              <div className="h-11 w-11 rounded-full border border-rule bg-page flex items-center justify-center font-display font-bold text-base text-accent shrink-0">
+                {(user.displayName || user.email || '?').charAt(0).toUpperCase()}
+              </div>
+              <div className="text-sm space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <p className="font-semibold text-ink">
+                    {user.displayName || t('account.signedIn')}
+                  </p>
+                  <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-rule text-accent bg-page">
+                    {isAdmin ? 'Admin' : 'Member'}
+                  </span>
+                </div>
+                <p className="text-muted font-mono text-xs">{user.email}</p>
+                {isAdmin && (
+                  <a
+                    href="#/admin"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline pt-1"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    {t('account.adminDashboard')}
+                  </a>
+                )}
+              </div>
             </div>
             <button
               type="button"
