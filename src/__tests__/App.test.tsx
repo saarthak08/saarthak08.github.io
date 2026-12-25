@@ -5,7 +5,7 @@ import App from '../App'
 
 describe('Portfolio App', () => {
   beforeEach(async () => {
-    window.location.hash = '#/'
+    window.history.replaceState(null, '', '/')
     localStorage.clear()
     await i18n.changeLanguage('en')
   })
@@ -37,7 +37,7 @@ describe('Portfolio App', () => {
   })
 
   it('renders the experience page with Addepar and Hatio roles', async () => {
-    window.location.hash = '#/experience'
+    window.history.replaceState(null, '', '/experience')
     render(<App />)
     expect(await screen.findByRole('heading', { name: 'Experience' })).toBeInTheDocument()
     expect(screen.getByText('Addepar Inc.')).toBeInTheDocument()
@@ -45,7 +45,7 @@ describe('Portfolio App', () => {
   })
 
   it('renders the posts page and toggles bookmark locally', async () => {
-    window.location.hash = '#/posts'
+    window.history.replaceState(null, '', '/posts')
     render(<App />)
     expect(
       await screen.findByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
@@ -62,18 +62,18 @@ describe('Portfolio App', () => {
     expect(JSON.parse(localStorage.getItem('bookmarks') || '[]')).toEqual([])
   })
 
-  it('redirects legacy #/blog route to #/posts', async () => {
+  it('redirects legacy #/blog route to /posts', async () => {
     window.location.hash = '#/blog'
     render(<App />)
     expect(
       await screen.findByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
-    expect(window.location.hash).toBe('#/posts')
+    expect(window.location.pathname).toBe('/posts')
   })
 
   it('renders saved bookmarks on account page', async () => {
     localStorage.setItem('bookmarks', JSON.stringify(['feature-flags-in-spring-boot-using-aop']))
-    window.location.hash = '#/account'
+    window.history.replaceState(null, '', '/account')
     render(<App />)
     expect(await screen.findByRole('heading', { name: 'Account' })).toBeInTheDocument()
     expect(
@@ -82,7 +82,7 @@ describe('Portfolio App', () => {
   })
 
   it('filters projects by category', async () => {
-    window.location.hash = '#/projects'
+    window.history.replaceState(null, '', '/projects')
     render(<App />)
     expect(await screen.findByText('Q-slope Calculator')).toBeInTheDocument()
     expect(screen.getByText('Decentralized eVoting dApp')).toBeInTheDocument()
@@ -93,7 +93,7 @@ describe('Portfolio App', () => {
   })
 
   it('renders the publications page with the 2025 paper', async () => {
-    window.location.hash = '#/publications'
+    window.history.replaceState(null, '', '/publications')
     render(<App />)
     expect(
       await screen.findByText(/A multi-platform tool for modified Q-slope assessment/i),
@@ -101,7 +101,7 @@ describe('Portfolio App', () => {
   })
 
   it('renders the admin page (sign-in or setup notice)', async () => {
-    window.location.hash = '#/admin'
+    window.history.replaceState(null, '', '/admin')
     render(<App />)
     expect(
       await screen.findByRole('heading', { name: /^(Sign in|Firebase not configured)$/ }),

@@ -26,10 +26,10 @@ describe('Navbar', () => {
     expect(screen.getAllByRole('link', { name: 'Sign in' })).toHaveLength(1)
   })
 
-  it('links Posts to #/posts', () => {
+  it('links Posts to /posts', () => {
     render(<Navbar route="posts" theme="dark" onToggleTheme={vi.fn()} />)
     const postsLink = screen.getByRole('link', { name: 'Posts' })
-    expect(postsLink).toHaveAttribute('href', '#/posts')
+    expect(postsLink).toHaveAttribute('href', '/posts')
   })
 
   it('switches language between English and Hindi', async () => {

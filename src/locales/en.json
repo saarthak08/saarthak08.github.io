@@ -3,7 +3,7 @@
     "home": "Home",
     "experience": "Experience",
     "projects": "Projects",
-    "blog": "Posts",
+    "posts": "Posts",
     "publications": "Research",
     "account": "Account",
     "signIn": "Sign in",
@@ -18,7 +18,7 @@
     "bioExtraMiddle": "(published research tool for Flutter & Android) and",
     "bioExtraSuffix": "(15,000+ downloads on Google Play).",
     "viewProjects": "View Projects",
-    "readBlog": "View Posts",
+    "readPosts": "View Posts",
     "selectedWork": "Selected Work",
     "featuredProjects": "Featured Projects",
     "allProjects": "All projects →",
@@ -51,7 +51,7 @@
       "Blockchain": "Blockchain"
     }
   },
-  "blog": {
+  "posts": {
     "eyebrow": "Posts",
     "title": "Posts",
     "subtitle": "Articles, quick notes, updates, and thoughts on backend architecture, distributed systems, and engineering.",

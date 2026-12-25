@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { onAuthStateChanged, type User } from 'firebase/auth'
-import { Menu, Moon, Sun, User as UserIcon, X } from 'lucide-react'
+import { Menu, Moon, Search, Sun, User as UserIcon, X } from 'lucide-react'
 import { auth, isFirebaseConfigured } from '../lib/firebase'
 import type { RouteId, ThemeMode } from '../types'
 
@@ -9,17 +9,18 @@ interface NavbarProps {
   route: RouteId
   theme: ThemeMode
   onToggleTheme: () => void
+  onOpenPalette?: () => void
 }
 
 const NAV_ITEMS: { id: RouteId; key: string; href: string }[] = [
-  { id: 'home', key: 'nav.home', href: '#/' },
-  { id: 'experience', key: 'nav.experience', href: '#/experience' },
-  { id: 'projects', key: 'nav.projects', href: '#/projects' },
-  { id: 'posts', key: 'nav.blog', href: '#/posts' },
-  { id: 'publications', key: 'nav.publications', href: '#/publications' },
+  { id: 'home', key: 'nav.home', href: '/' },
+  { id: 'experience', key: 'nav.experience', href: '/experience' },
+  { id: 'projects', key: 'nav.projects', href: '/projects' },
+  { id: 'posts', key: 'nav.posts', href: '/posts' },
+  { id: 'publications', key: 'nav.publications', href: '/publications' },
 ]
 
-export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
+export default function Navbar({ route, theme, onToggleTheme, onOpenPalette }: NavbarProps) {
   const [open, setOpen] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const { t, i18n } = useTranslation()
@@ -47,7 +48,7 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
     <header className="sticky top-0 z-50 border-b border-rule bg-page/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
         <a
-          href="#/"
+          href="/"
           className="font-display text-lg font-bold tracking-tight text-ink hover:text-accent transition-colors"
         >
           Saarthak Gupta
@@ -75,6 +76,19 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
           </nav>
 
           <div className="flex items-center gap-2">
+            {onOpenPalette && (
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                aria-label="Open command palette"
+                title="Command palette (⌘K / Ctrl+K)"
+                className="inline-flex h-8 px-2.5 items-center gap-1.5 rounded-lg border border-rule text-xs text-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline font-mono text-[11px]">⌘K</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleLanguage}
@@ -94,7 +108,7 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
             </button>
 
             <a
-              href="#/account"
+              href="/account"
               aria-label={user ? t('nav.account') : t('nav.signIn')}
               title={user?.email || t('nav.signIn')}
               className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors text-xs font-semibold ${
@@ -140,7 +154,7 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
           </div>
           <div className="pt-2">
             <a
-              href="#/account"
+              href="/account"
               onClick={() => setOpen(false)}
               className="block py-2.5 px-2 rounded-lg text-sm text-muted hover:text-ink"
             >

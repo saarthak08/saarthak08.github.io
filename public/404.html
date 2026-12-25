@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Page not found — Saarthak Gupta</title>
+    <script>
+      (function () {
+        var path = window.location.pathname
+        var known = /^\/(experience|projects|posts|blog|publications|account|admin)(\/|$)/i
+        if (known.test(path)) {
+          var target = '/?p=' + encodeURIComponent(path + window.location.search + window.location.hash)
+          window.location.replace(target)
+        }
+      })()
+    </script>
     <style>
       body {
         margin: 0;

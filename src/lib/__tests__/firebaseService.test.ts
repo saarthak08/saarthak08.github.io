@@ -75,11 +75,11 @@ describe('firebaseService', () => {
     expect(mockDeleteDoc).toHaveBeenCalledWith('messages/1')
   })
 
-  it('creates, updates, fetches, and deletes blog posts', async () => {
+  it('creates, updates, fetches, and deletes posts', async () => {
     const id = await savePost({
       slug: 's',
       title: 'T',
-      platform: 'Blog',
+      platform: 'Posts',
       date: '',
       readTime: '',
       url: '',
@@ -95,7 +95,7 @@ describe('firebaseService', () => {
       {
         slug: 's',
         title: 'T2',
-        platform: 'Blog',
+        platform: 'Posts',
         date: '',
         readTime: '',
         url: '',
