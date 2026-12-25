@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
+import Markdown from 'react-markdown'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { LogIn, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import { LogIn, LogOut, Paperclip, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ADMIN_EMAIL, auth, googleProvider, isFirebaseConfigured } from '../lib/firebase'
 import {
   deleteContactMessage,
+  deleteNote,
   deletePost,
   fetchAllPostsAdmin,
   fetchContactMessages,
+  fetchNotes,
+  saveNote,
   savePost,
 } from '../lib/firebaseService'
 
@@ -19,9 +23,16 @@ const EMPTY_POST = {
   tags: '',
   url: '',
   excerpt: '',
+  body: '',
   highlights: '',
   snippet: '',
   published: true,
+}
+
+const EMPTY_NOTE = {
+  title: '',
+  content: '',
+  attachments: [],
 }
 
 export default function Admin() {
@@ -30,8 +41,14 @@ export default function Admin() {
   const [tab, setTab] = useState('posts')
   const [posts, setPosts] = useState([])
   const [messages, setMessages] = useState([])
+  const [notes, setNotes] = useState([])
   const [editingId, setEditingId] = useState(null)
+  const [editingNoteId, setEditingNoteId] = useState(null)
   const [form, setForm] = useState(EMPTY_POST)
+  const [noteForm, setNoteForm] = useState(EMPTY_NOTE)
+  const [noteFiles, setNoteFiles] = useState([])
+  const [savingNote, setSavingNote] = useState(false)
+  const [previewBody, setPreviewBody] = useState(false)
   const [feedback, setFeedback] = useState('')
 
   useEffect(() => {
@@ -45,22 +62,25 @@ export default function Admin() {
   const isAdmin = Boolean(user && user.email === ADMIN_EMAIL)
 
   const loadData = async () => {
-    const [allPosts, allMessages] = await Promise.all([
+    const [allPosts, allMessages, allNotes] = await Promise.all([
       fetchAllPostsAdmin(),
       fetchContactMessages(),
+      fetchNotes(),
     ])
     setPosts(allPosts)
     setMessages(allMessages)
+    setNotes(allNotes)
   }
 
   useEffect(() => {
     if (!isAdmin) return
     let active = true
-    Promise.all([fetchAllPostsAdmin(), fetchContactMessages()])
-      .then(([allPosts, allMessages]) => {
+    Promise.all([fetchAllPostsAdmin(), fetchContactMessages(), fetchNotes()])
+      .then(([allPosts, allMessages, allNotes]) => {
         if (!active) return
         setPosts(allPosts)
         setMessages(allMessages)
+        setNotes(allNotes)
       })
       .catch((err) => {
         if (active) setFeedback(err.message)
@@ -83,7 +103,8 @@ export default function Admin() {
           Add your Firebase web config keys in <code className="font-mono">.env.local</code>{' '}
           (locally) and as GitHub Actions Repository Variables (for production) using{' '}
           <code className="font-mono">.env.example</code> as a template, then deploy{' '}
-          <code className="font-mono">firestore.rules</code>.
+          <code className="font-mono">firestore.rules</code> and{' '}
+          <code className="font-mono">storage.rules</code>.
         </p>
       </div>
     )
@@ -102,7 +123,8 @@ export default function Admin() {
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink">Sign in</h1>
           <p className="mt-2 text-sm text-muted">
-            Sign in with your authorized Google account to manage blog posts and view messages.
+            Sign in with your authorized Google account to manage blog posts, private notes, and
+            messages.
           </p>
         </div>
         <button
@@ -136,7 +158,7 @@ export default function Admin() {
     )
   }
 
-  const handleSave = async (e) => {
+  const handleSavePost = async (e) => {
     e.preventDefault()
     setFeedback('')
     try {
@@ -150,7 +172,7 @@ export default function Admin() {
     }
   }
 
-  const handleEdit = (post) => {
+  const handleEditPost = (post) => {
     setEditingId(post.id)
     setForm({
       slug: post.slug || '',
@@ -161,20 +183,39 @@ export default function Admin() {
       tags: (post.tags || []).join(', '),
       url: post.url || '',
       excerpt: post.excerpt || '',
+      body: post.body || '',
       highlights: (post.highlights || []).join('\n'),
       snippet: post.snippet || '',
       published: Boolean(post.published),
     })
   }
 
-  const handleDeletePost = async (id) => {
-    await deletePost(id)
-    await loadData()
+  const handleSaveNote = async (e) => {
+    e.preventDefault()
+    setFeedback('')
+    setSavingNote(true)
+    try {
+      await saveNote(noteForm, noteFiles, editingNoteId)
+      setNoteForm(EMPTY_NOTE)
+      setNoteFiles([])
+      setEditingNoteId(null)
+      setFeedback('Note saved.')
+      await loadData()
+    } catch (err) {
+      setFeedback(err.message)
+    } finally {
+      setSavingNote(false)
+    }
   }
 
-  const handleDeleteMessage = async (id) => {
-    await deleteContactMessage(id)
-    await loadData()
+  const handleEditNote = (note) => {
+    setEditingNoteId(note.id)
+    setNoteForm({
+      title: note.title || '',
+      content: note.content || '',
+      attachments: note.attachments || [],
+    })
+    setNoteFiles([])
   }
 
   return (
@@ -196,9 +237,10 @@ export default function Admin() {
         </button>
       </header>
 
-      <div className="flex gap-2 border-b border-rule pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-rule pb-4">
         {[
           { id: 'posts', label: `Posts (${posts.length})` },
+          { id: 'notes', label: `Private Notes (${notes.length})` },
           { id: 'messages', label: `Messages (${messages.length})` },
         ].map((t) => (
           <button
@@ -221,7 +263,7 @@ export default function Admin() {
       {tab === 'posts' && (
         <div className="space-y-8">
           <form
-            onSubmit={handleSave}
+            onSubmit={handleSavePost}
             className="rounded-xl border border-rule bg-surface/60 p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
@@ -291,6 +333,31 @@ export default function Admin() {
               onChange={(e) => setForm((f) => ({ ...f, excerpt: e.target.value }))}
               className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
             />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-muted">
+                <span>Full article body (Markdown, optional)</span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewBody((v) => !v)}
+                  className="text-accent hover:underline cursor-pointer"
+                >
+                  {previewBody ? 'Edit' : 'Preview'}
+                </button>
+              </div>
+              {previewBody ? (
+                <div className="rounded-lg border border-rule bg-page p-4 text-sm text-ink space-y-3 min-h-[140px]">
+                  <Markdown>{form.body || '*Nothing to preview yet.*'}</Markdown>
+                </div>
+              ) : (
+                <textarea
+                  rows={6}
+                  placeholder="Write full article in Markdown..."
+                  value={form.body}
+                  onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
+                  className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm font-mono text-ink"
+                />
+              )}
+            </div>
             <textarea
               rows={3}
               placeholder="Key takeaways (one per line)"
@@ -344,7 +411,7 @@ export default function Admin() {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleEdit(post)}
+                    onClick={() => handleEditPost(post)}
                     className="p-2 rounded-lg border border-rule text-muted hover:text-ink cursor-pointer"
                     aria-label="Edit post"
                   >
@@ -352,7 +419,7 @@ export default function Admin() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDeletePost(post.id)}
+                    onClick={() => deletePost(post.id).then(loadData)}
                     className="p-2 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer"
                     aria-label="Delete post"
                   >
@@ -361,6 +428,131 @@ export default function Admin() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'notes' && (
+        <div className="space-y-8">
+          <form
+            onSubmit={handleSaveNote}
+            className="rounded-xl border border-rule bg-surface/60 p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold text-ink">
+                {editingNoteId ? 'Edit private note' : 'New private note'}
+              </h2>
+              {editingNoteId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingNoteId(null)
+                    setNoteForm(EMPTY_NOTE)
+                    setNoteFiles([])
+                  }}
+                  className="text-xs text-muted hover:text-ink cursor-pointer"
+                >
+                  Cancel edit
+                </button>
+              )}
+            </div>
+
+            <input
+              required
+              placeholder="Note title"
+              value={noteForm.title}
+              onChange={(e) => setNoteForm((n) => ({ ...n, title: e.target.value }))}
+              className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
+            />
+            <textarea
+              rows={5}
+              placeholder="Write private notes, links, or ideas..."
+              value={noteForm.content}
+              onChange={(e) => setNoteForm((n) => ({ ...n, content: e.target.value }))}
+              className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <label className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink cursor-pointer">
+                <Paperclip className="w-4 h-4 text-accent" />
+                <span>
+                  {noteFiles.length > 0
+                    ? `${noteFiles.length} file(s) selected`
+                    : 'Attach files (max 10 MB each)'}
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => setNoteFiles(Array.from(e.target.files || []))}
+                />
+              </label>
+
+              <button
+                type="submit"
+                disabled={savingNote}
+                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                {savingNote ? 'Saving...' : editingNoteId ? 'Update note' : 'Save note'}
+              </button>
+            </div>
+          </form>
+
+          <div className="space-y-3">
+            {notes.length === 0 ? (
+              <p className="text-sm text-muted">No private notes yet.</p>
+            ) : (
+              notes.map((note) => (
+                <div
+                  key={note.id}
+                  className="rounded-xl border border-rule bg-surface/60 p-5 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <h3 className="font-semibold text-ink">{note.title}</h3>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleEditNote(note)}
+                        className="p-1.5 rounded-lg border border-rule text-muted hover:text-ink cursor-pointer"
+                        aria-label="Edit note"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteNote(note).then(loadData)}
+                        className="p-1.5 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer"
+                        aria-label="Delete note"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  {note.content && (
+                    <p className="text-sm text-muted whitespace-pre-wrap leading-relaxed">
+                      {note.content}
+                    </p>
+                  )}
+                  {note.attachments?.length > 0 && (
+                    <div className="flex flex-wrap gap-3 pt-2 border-t border-rule">
+                      {note.attachments.map((att) => (
+                        <a
+                          key={att.path}
+                          href={att.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-mono text-accent link-underline"
+                        >
+                          <Paperclip className="w-3 h-3" />
+                          {att.name}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
@@ -381,7 +573,7 @@ export default function Admin() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleDeleteMessage(msg.id)}
+                    onClick={() => deleteContactMessage(msg.id).then(loadData)}
                     className="p-1.5 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer"
                     aria-label="Delete message"
                   >
