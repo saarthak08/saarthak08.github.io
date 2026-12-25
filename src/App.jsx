@@ -14,7 +14,7 @@ const ROUTE_TITLES = {
   home: 'Saarthak Gupta — Software Engineer',
   experience: 'Experience — Saarthak Gupta',
   projects: 'Projects — Saarthak Gupta',
-  blog: 'Writing — Saarthak Gupta',
+  blog: 'Blog — Saarthak Gupta',
   publications: 'Research & Awards — Saarthak Gupta',
 }
 
