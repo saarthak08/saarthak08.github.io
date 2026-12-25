@@ -1,55 +1,70 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Smartphone } from 'lucide-react'
 import { profile } from '../data/profile'
 
 export default function Publications() {
   return (
     <div className="pt-14 sm:pt-20 space-y-16">
       <header>
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle mb-3">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
           Research &amp; Recognition
         </p>
-        <h1 className="font-serif-display text-4xl sm:text-5xl text-ink">
+        <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">
           Publications &amp; Awards
         </h1>
       </header>
 
-      <section className="border-t border-rule divide-y divide-[var(--rule)]">
+      <section className="space-y-6">
         {profile.publications.map((pub) => (
-          <article key={pub.title} className="py-8">
-            <p className="font-mono text-[11px] text-subtle mb-3">
+          <article
+            key={pub.title}
+            className="rounded-xl border border-rule bg-surface/60 p-7 sm:p-9"
+          >
+            <p className="font-mono text-xs text-accent mb-3">
               {pub.venue} · {pub.citation}
             </p>
-            <h2 className="font-serif-display text-3xl leading-[1.15] text-ink">{pub.title}</h2>
-            <p className="mt-3 text-[13px] text-muted">{pub.authors}</p>
-            <p className="mt-4 text-[15px] leading-[1.7] text-muted">{pub.summary}</p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-snug">
+              {pub.title}
+            </h2>
+            <p className="mt-3 text-sm text-subtle">{pub.authors}</p>
+            <p className="mt-4 text-base leading-relaxed text-muted max-w-3xl">{pub.summary}</p>
 
-            <div className="mt-6 flex flex-wrap gap-5 text-[14px]">
+            <div className="mt-7 flex flex-wrap gap-3">
               <a
                 href={pub.scholarUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="link-underline text-accent font-medium inline-flex items-center gap-0.5"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+                style={{ backgroundColor: '#2563eb' }}
               >
                 Google Scholar
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <ArrowUpRight className="w-4 h-4" />
               </a>
               <a
                 href={pub.demoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="link-underline text-ink inline-flex items-center gap-0.5"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page transition-colors"
               >
-                Try Q-slope Calculator
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                Open Web App ↗
               </a>
+              {pub.playStoreUrl && (
+                <a
+                  href={pub.playStoreUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page transition-colors"
+                >
+                  <Smartphone className="w-4 h-4 text-accent" />
+                  Google Play
+                </a>
+              )}
               <a
                 href={pub.codeUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="link-underline text-muted inline-flex items-center gap-0.5"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-muted hover:text-ink hover:bg-page transition-colors"
               >
                 Source code
-                <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
           </article>
@@ -57,17 +72,14 @@ export default function Publications() {
       </section>
 
       <section>
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle mb-4">
+        <h2 className="font-display text-2xl font-bold text-ink mb-6">
           Honors, Awards &amp; Certifications
         </h2>
-        <div className="border-t border-rule divide-y divide-[var(--rule)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {profile.awards.map((award) => (
-            <div
-              key={award.title}
-              className="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6"
-            >
-              <span className="text-[15px] font-medium text-ink">{award.title}</span>
-              <span className="text-[13px] text-muted">{award.detail}</span>
+            <div key={award.title} className="rounded-xl border border-rule bg-surface/60 p-5">
+              <h3 className="text-sm font-semibold text-ink">{award.title}</h3>
+              <p className="mt-1.5 text-sm text-muted leading-relaxed">{award.detail}</p>
             </div>
           ))}
         </div>
