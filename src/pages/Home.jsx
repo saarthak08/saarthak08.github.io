@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import ContactSection from '../components/ContactSection'
 import ProjectCard from '../components/ProjectCard'
 import { profile } from '../data/profile'
 import { posts } from '../data/posts'
@@ -231,6 +232,8 @@ export default function Home() {
           <span className="mt-5 text-sm font-medium text-accent">View paper &amp; awards →</span>
         </a>
       </section>
+
+      <ContactSection />
     </div>
   )
 }
