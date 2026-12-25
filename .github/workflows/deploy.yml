@@ -43,7 +43,7 @@ jobs:
         run: npm run build
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
@@ -64,9 +64,55 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-      pull-requests: write
     steps:
-      - name: Release Please
-        uses: googleapis/release-please-action@v4
+      - name: Checkout full history
+        uses: actions/checkout@v4
         with:
-          release-type: node
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # Skip if this exact commit is already tagged
+          if git tag --points-at HEAD | grep -q '^v[0-9]'; then
+            echo "Commit already tagged — skipping release."
+            exit 0
+          fi
+
+          LAST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -n1 || true)"
+
+          if [ -z "$LAST_TAG" ]; then
+            NEXT_TAG="v1.0.0"
+          else
+            VERSION="${LAST_TAG#v}"
+            MAJOR="${VERSION%%.*}"
+            REST="${VERSION#*.}"
+            MINOR="${REST%%.*}"
+            PATCH="${REST#*.}"
+
+            COMMITS="$(git log "${LAST_TAG}..HEAD" --pretty=format:'%s%n%b')"
+
+            if echo "$COMMITS" | grep -qE '(^|\n)(BREAKING CHANGE:|.*!: )'; then
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+              PATCH=0
+            elif echo "$COMMITS" | grep -qE '^feat(\([^)]+\))?:'; then
+              MINOR=$((MINOR + 1))
+              PATCH=0
+            else
+              PATCH=$((PATCH + 1))
+            fi
+
+            NEXT_TAG="v${MAJOR}.${MINOR}.${PATCH}"
+          fi
+
+          echo "Creating release ${NEXT_TAG} for ${GITHUB_SHA}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$NEXT_TAG" -m "Release $NEXT_TAG"
+          git push origin "$NEXT_TAG"
+          gh release create "$NEXT_TAG" --title "$NEXT_TAG" --generate-notes --latest
