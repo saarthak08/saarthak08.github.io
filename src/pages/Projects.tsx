@@ -30,7 +30,7 @@ export default function Projects() {
         <a
           href={profile.socials.github}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="text-sm font-medium text-accent hover:underline inline-flex items-center gap-1 shrink-0"
         >
           {t('projects.browseGithub')}

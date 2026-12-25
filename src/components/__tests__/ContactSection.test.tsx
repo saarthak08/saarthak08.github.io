@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import ContactSection from './ContactSection'
+import ContactSection from '../ContactSection'
 
 describe('ContactSection', () => {
   beforeEach(() => {

@@ -9,7 +9,7 @@ const mockSignOut = vi.fn().mockResolvedValue(undefined)
 const mockSendVerification = vi.fn().mockResolvedValue(undefined)
 const mockUpdateProfile = vi.fn().mockResolvedValue(undefined)
 
-vi.mock('../lib/firebase', () => ({
+vi.mock('../../lib/firebase', () => ({
   ADMIN_EMAIL: 'saarthakgupta08@gmail.com',
   auth: {
     get currentUser() {
@@ -34,12 +34,12 @@ vi.mock('firebase/auth', () => ({
   updateProfile: (...a: unknown[]) => mockUpdateProfile(...a),
 }))
 
-vi.mock('../lib/firebaseService', () => ({
+vi.mock('../../lib/firebaseService', () => ({
   fetchUserBookmarks: vi.fn().mockResolvedValue(['Movies-Index']),
   saveUserBookmarks: vi.fn().mockResolvedValue(undefined),
 }))
 
-import Account from './Account'
+import Account from '../Account'
 
 describe('Account page', () => {
   beforeEach(() => {

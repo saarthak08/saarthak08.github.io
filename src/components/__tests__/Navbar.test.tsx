@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { act, render, screen, fireEvent } from '@testing-library/react'
-import i18n from '../i18n'
-import Navbar from './Navbar'
+import i18n from '../../i18n'
+import Navbar from '../Navbar'
 
 describe('Navbar', () => {
   beforeEach(async () => {

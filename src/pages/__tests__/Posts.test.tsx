@@ -11,7 +11,7 @@ const mockFetchComments = vi
     { id: 'c1', slug: 's-remote', uid: 'u1', authorName: 'Alice', text: 'Great!' },
   ])
 
-vi.mock('../lib/firebase', () => ({
+vi.mock('../../lib/firebase', () => ({
   ADMIN_EMAIL: 'saarthakgupta08@gmail.com',
   auth: {
     get currentUser() {
@@ -29,7 +29,7 @@ vi.mock('firebase/auth', () => ({
   },
 }))
 
-vi.mock('../lib/firebaseService', () => ({
+vi.mock('../../lib/firebaseService', () => ({
   fetchPublishedPosts: vi.fn().mockResolvedValue([
     {
       slug: 's-remote',
@@ -54,7 +54,7 @@ vi.mock('../lib/firebaseService', () => ({
   saveUserBookmarks: vi.fn().mockResolvedValue(undefined),
 }))
 
-import Posts from './Posts'
+import Posts from '../Posts'
 
 describe('Posts with Firebase mocked', () => {
   beforeEach(() => {

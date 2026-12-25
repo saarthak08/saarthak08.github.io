@@ -40,7 +40,7 @@ export default function ProjectCard({ project, showCategory = false, maxTech }: 
           <a
             href={project.github}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="link-underline text-ink"
           >
             {showCategory ? 'Source' : 'GitHub'}
@@ -49,7 +49,7 @@ export default function ProjectCard({ project, showCategory = false, maxTech }: 
             <a
               href={project.demo}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline text-accent"
             >
               Web App ↗
@@ -59,7 +59,7 @@ export default function ProjectCard({ project, showCategory = false, maxTech }: 
             <a
               href={project.playStore}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline text-accent inline-flex items-center gap-1"
             >
               <Smartphone className="w-3.5 h-3.5" />

@@ -10,7 +10,7 @@ const mockSaveNote = vi.fn().mockResolvedValue('n1')
 const mockDeleteNote = vi.fn().mockResolvedValue(undefined)
 const mockDeleteMessage = vi.fn().mockResolvedValue(undefined)
 
-vi.mock('../lib/firebase', () => ({
+vi.mock('../../lib/firebase', () => ({
   ADMIN_EMAIL: 'saarthakgupta08@gmail.com',
   auth: {},
   googleProvider: {},
@@ -26,7 +26,7 @@ vi.mock('firebase/auth', () => ({
   signOut: (...a: unknown[]) => mockSignOut(...a),
 }))
 
-vi.mock('../lib/firebaseService', () => ({
+vi.mock('../../lib/firebaseService', () => ({
   fetchAllPostsAdmin: vi
     .fn()
     .mockResolvedValue([
@@ -43,7 +43,7 @@ vi.mock('../lib/firebaseService', () => ({
   deleteContactMessage: (...a: unknown[]) => mockDeleteMessage(...a),
 }))
 
-import Admin from './Admin'
+import Admin from '../Admin'
 
 describe('Admin CMS', () => {
   beforeEach(() => {

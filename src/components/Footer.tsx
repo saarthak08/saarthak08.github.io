@@ -11,7 +11,7 @@ export default function Footer() {
           <a
             href={profile.socials.github}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="link-underline"
           >
             GitHub
@@ -19,7 +19,7 @@ export default function Footer() {
           <a
             href={profile.socials.linkedin}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="link-underline"
           >
             LinkedIn
@@ -27,7 +27,7 @@ export default function Footer() {
           <a
             href={profile.socials.scholar}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="link-underline"
           >
             Scholar
@@ -35,7 +35,7 @@ export default function Footer() {
           <a
             href={profile.socials.devto}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="link-underline"
           >
             DEV.to

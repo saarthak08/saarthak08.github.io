@@ -3,15 +3,15 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
 const mockSubmit = vi.fn().mockResolvedValue(undefined)
 
-vi.mock('../lib/firebase', () => ({
+vi.mock('../../lib/firebase', () => ({
   isFirebaseConfigured: true,
 }))
 
-vi.mock('../lib/firebaseService', () => ({
+vi.mock('../../lib/firebaseService', () => ({
   submitContactMessage: (...a: unknown[]) => mockSubmit(...a),
 }))
 
-import ContactSection from './ContactSection'
+import ContactSection from '../ContactSection'
 
 describe('ContactSection with Firebase mocked', () => {
   beforeEach(() => {
