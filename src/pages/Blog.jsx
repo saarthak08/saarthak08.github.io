@@ -153,8 +153,7 @@ export default function Blog() {
     await addComment({
       slug,
       uid: user.uid,
-      authorName: user.displayName,
-      authorEmail: user.email,
+      authorName: user.displayName || user.email?.split('@')[0] || 'Reader',
       text,
     })
     setCommentDrafts((prev) => ({ ...prev, [slug]: '' }))
