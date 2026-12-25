@@ -138,6 +138,7 @@ describe('firebaseService', () => {
       uid: 'u1',
       authorName: 'Saarthak',
       text: 'Nice!',
+      parentId: null,
       createdAt: 'TS',
     })
     await deleteComment('c1')
