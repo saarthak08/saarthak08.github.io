@@ -4,9 +4,11 @@ import ContactSection from '../components/ContactSection'
 import ProjectCard from '../components/ProjectCard'
 import { profile } from '../data/profile'
 import { posts } from '../data/posts'
+import { useResumeUrl } from '../hooks/useResumeUrl'
 
 export default function Home() {
   const { t } = useTranslation()
+  const resumeUrl = useResumeUrl()
   const featuredProjects = profile.projects.filter((p) => p.featured).slice(0, 6)
   const latestPost = posts[0]
   const paper = profile.publications[0]
@@ -67,7 +69,7 @@ export default function Home() {
               {t('home.readBlog')}
             </a>
             <a
-              href={profile.resumeUrl}
+              href={resumeUrl}
               download="Saarthak_Gupta_Resume.pdf"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-ink transition-colors"
             >

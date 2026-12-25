@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { onAuthStateChanged } from 'firebase/auth'
 import { Download, Menu, Moon, Sun, User, X } from 'lucide-react'
 import { auth, isFirebaseConfigured } from '../lib/firebase'
-import { profile } from '../data/profile'
+import { useResumeUrl } from '../hooks/useResumeUrl'
 
 const NAV_ITEMS = [
   { id: 'home', key: 'nav.home', href: '#/' },
@@ -17,6 +17,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
   const [open, setOpen] = useState(false)
   const [user, setUser] = useState(null)
   const { t, i18n } = useTranslation()
+  const resumeUrl = useResumeUrl()
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -70,7 +71,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
 
           <div className="flex items-center gap-2">
             <a
-              href={profile.resumeUrl}
+              href={resumeUrl}
               download="Saarthak_Gupta_Resume.pdf"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rule text-ink hover:bg-surface transition-colors"
             >
@@ -146,7 +147,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
             {user ? t('nav.account') : t('nav.signIn')}
           </a>
           <a
-            href={profile.resumeUrl}
+            href={resumeUrl}
             download="Saarthak_Gupta_Resume.pdf"
             onClick={() => setOpen(false)}
             className="inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-accent"
