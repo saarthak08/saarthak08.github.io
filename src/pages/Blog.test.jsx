@@ -75,7 +75,7 @@ describe('Blog with Firebase mocked', () => {
     expect(screen.getAllByText('42').length).toBeGreaterThan(0)
 
     // Expand inline Markdown reader
-    fireEvent.click(screen.getByRole('button', { name: /Read article here/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Read more/i }))
     expect(screen.getByText('markdown')).toBeInTheDocument()
 
     // Like post
