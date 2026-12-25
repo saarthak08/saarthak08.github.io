@@ -66,7 +66,7 @@ describe('Portfolio App', () => {
     localStorage.setItem('bookmarks', JSON.stringify(['feature-flags-in-spring-boot-using-aop']))
     window.location.hash = '#/account'
     render(<App />)
-    expect(await screen.findByRole('heading', { name: /Bookmarks & Account/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Account' })).toBeInTheDocument()
     expect(
       screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()

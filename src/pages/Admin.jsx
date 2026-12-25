@@ -10,9 +10,13 @@ import {
   fetchAllPostsAdmin,
   fetchContactMessages,
   fetchNotes,
+  fetchResumeUrl,
   saveNote,
   savePost,
+  saveResumeUrl,
+  uploadResumeFile,
 } from '../lib/firebaseService'
+import { profile } from '../data/profile'
 
 const EMPTY_POST = {
   slug: '',
@@ -48,6 +52,8 @@ export default function Admin() {
   const [noteForm, setNoteForm] = useState(EMPTY_NOTE)
   const [noteFiles, setNoteFiles] = useState([])
   const [savingNote, setSavingNote] = useState(false)
+  const [resumeUrl, setResumeUrl] = useState(profile.resumeUrl)
+  const [savingResume, setSavingResume] = useState(false)
   const [previewBody, setPreviewBody] = useState(false)
   const [feedback, setFeedback] = useState('')
 
@@ -59,7 +65,7 @@ export default function Admin() {
     })
   }, [])
 
-  const isAdmin = Boolean(user && user.email === ADMIN_EMAIL)
+  const isAdmin = Boolean(user && user.emailVerified && user.email === ADMIN_EMAIL)
 
   const loadData = async () => {
     const [allPosts, allMessages, allNotes] = await Promise.all([
@@ -75,12 +81,18 @@ export default function Admin() {
   useEffect(() => {
     if (!isAdmin) return
     let active = true
-    Promise.all([fetchAllPostsAdmin(), fetchContactMessages(), fetchNotes()])
-      .then(([allPosts, allMessages, allNotes]) => {
+    Promise.all([
+      fetchAllPostsAdmin(),
+      fetchContactMessages(),
+      fetchNotes(),
+      fetchResumeUrl ? fetchResumeUrl(profile.resumeUrl) : Promise.resolve(profile.resumeUrl),
+    ])
+      .then(([allPosts, allMessages, allNotes, currentResume]) => {
         if (!active) return
         setPosts(allPosts)
         setMessages(allMessages)
         setNotes(allNotes)
+        setResumeUrl(currentResume)
       })
       .catch((err) => {
         if (active) setFeedback(err.message)
@@ -242,6 +254,7 @@ export default function Admin() {
           { id: 'posts', label: `Posts (${posts.length})` },
           { id: 'notes', label: `Private Notes (${notes.length})` },
           { id: 'messages', label: `Messages (${messages.length})` },
+          { id: 'resume', label: 'Resume' },
         ].map((t) => (
           <button
             key={t.id}
@@ -584,6 +597,84 @@ export default function Admin() {
               </div>
             ))
           )}
+        </div>
+      )}
+
+      {tab === 'resume' && (
+        <div className="rounded-xl border border-rule bg-surface/60 p-6 space-y-5 max-w-2xl">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-ink">Resume PDF</h2>
+            <p className="text-sm text-muted mt-1">
+              Paste a hosted PDF URL (works on Spark free tier) or upload a PDF to Firebase Storage
+              (requires Blaze plan).
+            </p>
+          </div>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              setSavingResume(true)
+              setFeedback('')
+              try {
+                await saveResumeUrl(resumeUrl)
+                setFeedback('Resume URL updated.')
+              } catch (err) {
+                setFeedback(err.message)
+              } finally {
+                setSavingResume(false)
+              }
+            }}
+            className="space-y-3"
+          >
+            <input
+              type="text"
+              required
+              value={resumeUrl}
+              onChange={(e) => setResumeUrl(e.target.value)}
+              placeholder="/Saarthak_Gupta_Resume.pdf or https://..."
+              className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink font-mono"
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={savingResume}
+                className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 cursor-pointer"
+              >
+                {savingResume ? 'Saving...' : 'Save URL'}
+              </button>
+              <label className="px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer">
+                Upload PDF to Storage
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    setSavingResume(true)
+                    setFeedback('')
+                    try {
+                      const url = await uploadResumeFile(file)
+                      setResumeUrl(url)
+                      setFeedback('Resume PDF uploaded and updated.')
+                    } catch (err) {
+                      setFeedback(err.message)
+                    } finally {
+                      setSavingResume(false)
+                    }
+                  }}
+                />
+              </label>
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-medium text-accent link-underline"
+              >
+                Open current ↗
+              </a>
+            </div>
+          </form>
         </div>
       )}
     </div>

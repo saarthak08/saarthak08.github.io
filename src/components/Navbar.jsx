@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bookmark, Download, Menu, Moon, Sun, X } from 'lucide-react'
-import { profile } from '../data/profile'
+import { onAuthStateChanged } from 'firebase/auth'
+import { Download, Menu, Moon, Sun, User, X } from 'lucide-react'
+import { auth, isFirebaseConfigured } from '../lib/firebase'
+import { useResumeUrl } from '../hooks/useResumeUrl'
 
 const NAV_ITEMS = [
   { id: 'home', key: 'nav.home', href: '#/' },
@@ -13,7 +15,14 @@ const NAV_ITEMS = [
 
 export default function Navbar({ route, theme, onToggleTheme }) {
   const [open, setOpen] = useState(false)
+  const [user, setUser] = useState(null)
   const { t, i18n } = useTranslation()
+  const resumeUrl = useResumeUrl()
+
+  useEffect(() => {
+    if (!isFirebaseConfigured || !auth) return
+    return onAuthStateChanged(auth, (currentUser) => setUser(currentUser))
+  }, [])
 
   const currentLang = i18n.language?.startsWith('hi') ? 'hi' : 'en'
 
@@ -27,6 +36,8 @@ export default function Navbar({ route, theme, onToggleTheme }) {
     }
   }
 
+  const userInitial = user?.email ? user.email.charAt(0).toUpperCase() : null
+
   return (
     <header className="sticky top-0 z-50 border-b border-rule bg-page/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
@@ -37,21 +48,21 @@ export default function Navbar({ route, theme, onToggleTheme }) {
           Saarthak Gupta
         </a>
 
-        <div className="flex items-center gap-6">
-          <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
+        <div className="flex items-center gap-6 h-full">
+          <nav className="hidden md:flex items-center gap-6 h-full" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => {
               const active = route === item.id
               return (
                 <a
                   key={item.id}
                   href={item.href}
-                  className={`relative text-sm transition-colors py-1 ${
+                  className={`relative h-full inline-flex items-center text-sm transition-colors ${
                     active ? 'text-accent font-semibold' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {t(item.key)}
                   {active && (
-                    <span className="absolute left-0 right-0 -bottom-[19px] h-[2px] bg-accent" />
+                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-accent" />
                   )}
                 </a>
               )
@@ -60,7 +71,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
 
           <div className="flex items-center gap-2">
             <a
-              href={profile.resumeUrl}
+              href={resumeUrl}
               download="Saarthak_Gupta_Resume.pdf"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rule text-ink hover:bg-surface transition-colors"
             >
@@ -77,18 +88,6 @@ export default function Navbar({ route, theme, onToggleTheme }) {
               {currentLang === 'en' ? 'हि' : 'EN'}
             </button>
 
-            <a
-              href="#/account"
-              aria-label={t('nav.bookmarksAndAccount')}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule transition-colors ${
-                route === 'account'
-                  ? 'text-accent border-[var(--accent)]'
-                  : 'text-muted hover:text-ink hover:bg-surface'
-              }`}
-            >
-              <Bookmark className="w-4 h-4" />
-            </a>
-
             <button
               type="button"
               onClick={onToggleTheme}
@@ -97,6 +96,19 @@ export default function Navbar({ route, theme, onToggleTheme }) {
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
+
+            <a
+              href="#/account"
+              aria-label={user ? t('nav.account') : t('nav.signIn')}
+              title={user ? user.email : t('nav.signIn')}
+              className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors text-xs font-semibold ${
+                route === 'account'
+                  ? 'text-accent border-[var(--accent)] bg-surface'
+                  : 'border-rule text-muted hover:text-ink hover:bg-surface'
+              }`}
+            >
+              {userInitial || <User className="w-4 h-4" />}
+            </a>
 
             <button
               type="button"
@@ -128,7 +140,14 @@ export default function Navbar({ route, theme, onToggleTheme }) {
             )
           })}
           <a
-            href={profile.resumeUrl}
+            href="#/account"
+            onClick={() => setOpen(false)}
+            className="block py-2 text-sm text-muted hover:text-ink"
+          >
+            {user ? t('nav.account') : t('nav.signIn')}
+          </a>
+          <a
+            href={resumeUrl}
             download="Saarthak_Gupta_Resume.pdf"
             onClick={() => setOpen(false)}
             className="inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-accent"
