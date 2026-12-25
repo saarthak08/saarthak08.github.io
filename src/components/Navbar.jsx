@@ -6,7 +6,7 @@ const NAV_ITEMS = [
   { id: 'home', label: 'Home', href: '#/' },
   { id: 'experience', label: 'Experience', href: '#/experience' },
   { id: 'projects', label: 'Projects', href: '#/projects' },
-  { id: 'blog', label: 'Writing', href: '#/blog' },
+  { id: 'blog', label: 'Blog', href: '#/blog' },
   { id: 'publications', label: 'Research', href: '#/publications' },
 ]
 
@@ -37,10 +37,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
                 >
                   {item.label}
                   {active && (
-                    <span
-                      className="absolute left-0 right-0 -bottom-[19px] h-[2px]"
-                      style={{ backgroundColor: 'var(--accent)' }}
-                    />
+                    <span className="absolute left-0 right-0 -bottom-[19px] h-[2px] bg-accent" />
                   )}
                 </a>
               )

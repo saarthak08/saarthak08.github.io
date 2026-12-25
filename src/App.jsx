@@ -10,12 +10,31 @@ import Publications from './pages/Publications'
 
 const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications']
 
-const ROUTE_TITLES = {
-  home: 'Saarthak Gupta — Software Engineer',
-  experience: 'Experience — Saarthak Gupta',
-  projects: 'Projects — Saarthak Gupta',
-  blog: 'Writing — Saarthak Gupta',
-  publications: 'Research & Awards — Saarthak Gupta',
+const ROUTE_META = {
+  home: {
+    title: 'Saarthak Gupta — Software Engineer',
+    description:
+      'Portfolio and blog of Saarthak Gupta — Software Engineer II at Addepar working on distributed workflow platforms, fintech backends, and observability.',
+  },
+  experience: {
+    title: 'Experience — Saarthak Gupta',
+    description:
+      'Career timeline of Saarthak Gupta across Addepar, Hatio Innovations, Paytm Payments Bank, and Aligarh Muslim University.',
+  },
+  projects: {
+    title: 'Projects — Saarthak Gupta',
+    description:
+      'Open-source projects and published apps by Saarthak Gupta, including Q-slope Calculator and Movies Index on Google Play.',
+  },
+  blog: {
+    title: 'Blog — Saarthak Gupta',
+    description:
+      'Technical articles by Saarthak Gupta on Spring Boot, Java, distributed systems, and backend architecture.',
+  },
+  publications: {
+    title: 'Research & Awards — Saarthak Gupta',
+    description: 'Peer-reviewed publications, honors, and certifications of Saarthak Gupta.',
+  },
 }
 
 function parseHash() {
@@ -52,7 +71,12 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[route] || ROUTE_TITLES.home
+    const meta = ROUTE_META[route] || ROUTE_META.home
+    document.title = meta.title
+    const descriptionTag = document.querySelector('meta[name="description"]')
+    if (descriptionTag) {
+      descriptionTag.setAttribute('content', meta.description)
+    }
   }, [route])
 
   useEffect(() => {
