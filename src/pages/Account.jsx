@@ -3,11 +3,23 @@ import { useTranslation } from 'react-i18next'
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
 } from 'firebase/auth'
-import { Bookmark, LogIn, LogOut, Shield, Trash2 } from 'lucide-react'
+import {
+  BadgeCheck,
+  Bookmark,
+  LogIn,
+  LogOut,
+  MailCheck,
+  Pencil,
+  RefreshCw,
+  Shield,
+  Trash2,
+} from 'lucide-react'
 import {
   ADMIN_EMAIL,
   auth,
@@ -31,8 +43,12 @@ export default function Account() {
   const { t } = useTranslation()
   const [user, setUser] = useState(null)
   const [mode, setMode] = useState('login') // login | signup
+  const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [editingName, setEditingName] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [feedback, setFeedback] = useState('')
   const [error, setError] = useState('')
   const [bookmarks, setBookmarks] = useState(readLocalBookmarks)
 
@@ -41,6 +57,7 @@ export default function Account() {
     return onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser)
       if (currentUser) {
+        setNewName(currentUser.displayName || '')
         try {
           const remote = await fetchUserBookmarks(currentUser.uid)
           const merged = Array.from(new Set([...readLocalBookmarks(), ...remote]))
@@ -59,14 +76,21 @@ export default function Account() {
   const handleAuth = async (e) => {
     e.preventDefault()
     setError('')
+    setFeedback('')
     try {
       if (mode === 'signup') {
-        await createUserWithEmailAndPassword(auth, email, password)
+        const cred = await createUserWithEmailAndPassword(auth, email, password)
+        if (displayName.trim()) {
+          await updateProfile(cred.user, { displayName: displayName.trim() })
+        }
+        await sendEmailVerification(cred.user)
+        setFeedback('Account created! Please check your inbox to verify your email.')
         trackEvent('sign_up', { method: 'email' })
       } else {
         await signInWithEmailAndPassword(auth, email, password)
         trackEvent('login', { method: 'email' })
       }
+      setDisplayName('')
       setEmail('')
       setPassword('')
     } catch (err) {
@@ -76,12 +100,46 @@ export default function Account() {
 
   const handleGoogle = async () => {
     setError('')
+    setFeedback('')
     try {
       await signInWithPopup(auth, googleProvider)
       trackEvent('login', { method: 'google' })
     } catch (err) {
       setError(err.message || 'Google sign-in failed.')
     }
+  }
+
+  const handleUpdateName = async (e) => {
+    e.preventDefault()
+    if (!user || !newName.trim()) return
+    setError('')
+    setFeedback('')
+    try {
+      await updateProfile(user, { displayName: newName.trim() })
+      setUser({ ...user, displayName: newName.trim() })
+      setEditingName(false)
+      setFeedback('Display name updated.')
+    } catch (err) {
+      setError(err.message || 'Could not update display name.')
+    }
+  }
+
+  const handleResendVerification = async () => {
+    if (!auth?.currentUser) return
+    setError('')
+    setFeedback('')
+    try {
+      await sendEmailVerification(auth.currentUser)
+      setFeedback('Verification email sent. Check your inbox.')
+    } catch (err) {
+      setError(err.message || 'Could not send verification email.')
+    }
+  }
+
+  const handleRefreshUser = async () => {
+    if (!auth?.currentUser) return
+    await auth.currentUser.reload()
+    setUser({ ...auth.currentUser })
   }
 
   const removeBookmark = async (slug) => {
@@ -106,59 +164,152 @@ export default function Account() {
   }
 
   return (
-    <div className="pt-14 sm:pt-20 space-y-12 max-w-2xl">
+    <div className="pt-10 sm:pt-20 space-y-10 sm:space-y-12 max-w-2xl">
       <header>
         <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
           {t('account.eyebrow')}
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold text-ink">
           {t('account.title')}
         </h1>
-        <p className="mt-3 text-base text-muted">{t('account.subtitle')}</p>
+        <p className="mt-2 sm:mt-3 text-sm sm:text-base text-muted">{t('account.subtitle')}</p>
       </header>
 
-      {/* Auth panel */}
-      <section className="space-y-5">
+      {/* Profile / Auth panel */}
+      <section className="space-y-4">
+        {feedback && <p className="text-sm text-accent font-medium">{feedback}</p>}
+        {error && <p className="text-sm text-red-500">{error}</p>}
+
         {!isFirebaseConfigured ? (
           <p className="text-sm text-muted">{t('account.notConfigured')}</p>
         ) : user ? (
-          <div className="rounded-xl border border-rule bg-surface/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="h-11 w-11 rounded-full border border-rule bg-page flex items-center justify-center font-display font-bold text-base text-accent shrink-0">
-                {(user.displayName || user.email || '?').charAt(0).toUpperCase()}
-              </div>
-              <div className="text-sm space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold text-ink">
-                    {user.displayName || t('account.signedIn')}
-                  </p>
-                  <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-rule text-accent bg-page">
-                    {isAdmin ? 'Admin' : 'Member'}
-                  </span>
-                </div>
-                <p className="text-muted font-mono text-xs">{user.email}</p>
-                {isAdmin && (
-                  <a
-                    href="#/admin"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline pt-1"
-                  >
-                    <Shield className="w-3.5 h-3.5" />
-                    {t('account.adminDashboard')}
-                  </a>
+          <div className="rounded-xl border border-rule bg-surface/60 p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || 'Profile'}
+                    className="h-12 w-12 rounded-full border border-rule object-cover shrink-0"
+                  />
+                ) : (
+                  <div className="h-12 w-12 rounded-full border border-rule bg-page flex items-center justify-center font-display font-bold text-lg text-accent shrink-0">
+                    {(user.displayName || user.email || '?').charAt(0).toUpperCase()}
+                  </div>
                 )}
+
+                <div className="text-sm space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-ink truncate">
+                      {user.displayName || user.email?.split('@')[0] || t('account.signedIn')}
+                    </p>
+                    <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-rule text-accent bg-page">
+                      {isAdmin ? 'Admin' : 'Member'}
+                    </span>
+                    {user.emailVerified ? (
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-emerald-500">
+                        <BadgeCheck className="w-3.5 h-3.5" />
+                        Verified
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-amber-500">
+                        Unverified
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-muted font-mono text-xs truncate">{user.email}</p>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => signOut(auth)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer w-full sm:w-auto shrink-0"
+              >
+                <LogOut className="w-4 h-4" />
+                {t('account.signOut')}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => signOut(auth)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer self-start sm:self-center"
-            >
-              <LogOut className="w-4 h-4" />
-              {t('account.signOut')}
-            </button>
+
+            {/* Edit display name */}
+            <div className="pt-4 border-t border-rule space-y-3">
+              {editingName ? (
+                <form onSubmit={handleUpdateName} className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    required
+                    maxLength={80}
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Display name"
+                    className="flex-1 rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer flex-1 sm:flex-none"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingName(false)}
+                      className="px-4 py-2 rounded-lg text-sm border border-rule text-muted hover:text-ink cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="flex flex-wrap items-center gap-4 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewName(user.displayName || '')
+                      setEditingName(true)
+                    }}
+                    className="inline-flex items-center gap-1.5 text-muted hover:text-ink cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Edit display name
+                  </button>
+
+                  {!user.emailVerified && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleResendVerification}
+                        className="inline-flex items-center gap-1.5 text-accent hover:underline cursor-pointer"
+                      >
+                        <MailCheck className="w-3.5 h-3.5" />
+                        Resend verification email
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleRefreshUser}
+                        className="inline-flex items-center gap-1.5 text-muted hover:text-ink cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Refresh status
+                      </button>
+                    </>
+                  )}
+
+                  {isAdmin && (
+                    <a
+                      href="#/admin"
+                      className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+                    >
+                      <Shield className="w-3.5 h-3.5" />
+                      {t('account.adminDashboard')}
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-rule bg-surface/60 p-6 space-y-4">
+          <div className="rounded-xl border border-rule bg-surface/60 p-5 sm:p-6 space-y-4">
             <div className="flex gap-2">
               <button
                 type="button"
@@ -181,13 +332,23 @@ export default function Account() {
             </div>
 
             <form onSubmit={handleAuth} className="space-y-3">
+              {mode === 'signup' && (
+                <input
+                  type="text"
+                  maxLength={80}
+                  placeholder="Display name (optional)"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="w-full rounded-lg border border-rule bg-page px-3.5 py-2.5 text-sm text-ink"
+                />
+              )}
               <input
                 type="email"
                 required
                 placeholder={t('account.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
+                className="w-full rounded-lg border border-rule bg-page px-3.5 py-2.5 text-sm text-ink"
               />
               <input
                 type="password"
@@ -196,13 +357,12 @@ export default function Account() {
                 placeholder={t('account.passwordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
+                className="w-full rounded-lg border border-rule bg-page px-3.5 py-2.5 text-sm text-ink"
               />
-              {error && <p className="text-xs text-red-500">{error}</p>}
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
                   type="submit"
-                  className="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                  className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
                 >
                   <LogIn className="w-4 h-4" />
                   {mode === 'signup' ? t('account.createAccount') : t('account.login')}
@@ -210,7 +370,7 @@ export default function Account() {
                 <button
                   type="button"
                   onClick={handleGoogle}
-                  className="px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer"
                 >
                   {t('account.continueGoogle')}
                 </button>
@@ -221,7 +381,7 @@ export default function Account() {
       </section>
 
       {/* Bookmarks list */}
-      <section className="border-t border-rule pt-10 space-y-4">
+      <section className="border-t border-rule pt-8 sm:pt-10 space-y-4">
         <div className="flex items-center gap-2">
           <Bookmark className="w-4 h-4 text-accent" />
           <h2 className="font-display text-xl font-bold text-ink">
@@ -230,7 +390,7 @@ export default function Account() {
         </div>
 
         {bookmarks.length === 0 ? (
-          <p className="text-sm text-muted border border-dashed border-rule rounded-xl p-6">
+          <p className="text-sm text-muted border border-dashed border-rule rounded-xl p-5 sm:p-6">
             {t('account.noBookmarks')}{' '}
             <a href="#/blog" className="link-underline text-accent">
               {t('nav.blog')}

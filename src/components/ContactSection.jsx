@@ -28,6 +28,14 @@ export default function ContactSection() {
     setErrorMsg('')
     try {
       await submitContactMessage(form)
+      const emailEndpoint = import.meta.env.VITE_CONTACT_EMAIL_ENDPOINT
+      if (emailEndpoint) {
+        await fetch(emailEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(form),
+        }).catch(() => {})
+      }
       setStatus('sent')
       setForm({ name: '', email: '', message: '' })
     } catch (err) {
@@ -80,7 +88,7 @@ export default function ContactSection() {
       {isFirebaseConfigured && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl border border-rule bg-surface/60 p-6 sm:p-8 space-y-4 max-w-2xl"
+          className="rounded-xl border border-rule bg-surface/60 p-5 sm:p-8 space-y-4 max-w-2xl"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block space-y-1.5">

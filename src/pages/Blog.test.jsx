@@ -61,7 +61,12 @@ describe('Blog with Firebase mocked', () => {
     vi.clearAllMocks()
     localStorage.clear()
     sessionStorage.clear()
-    mockState.user = { uid: 'u1', email: 'alice@test.com', displayName: 'Alice' }
+    mockState.user = {
+      uid: 'u1',
+      email: 'alice@test.com',
+      displayName: 'Alice',
+      emailVerified: true,
+    }
   })
 
   it('merges remote posts, expands markdown body, likes, and posts/deletes comments', async () => {
