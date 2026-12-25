@@ -7,13 +7,7 @@ service cloud.firestore {
         && request.auth.token.email == 'saarthakgupta08@gmail.com';
     }
 
-    // Public site config (e.g. dynamic resume URL): public read, admin write
-    match /siteConfig/{configId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Blog posts CMS: public can read published posts, only admin can write
+    // Posts CMS: public can read published posts, only admin can write
     match /posts/{postId} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();

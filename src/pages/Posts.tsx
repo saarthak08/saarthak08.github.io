@@ -3,6 +3,7 @@ import Markdown from 'react-markdown'
 import { useTranslation } from 'react-i18next'
 import { onAuthStateChanged, type User } from 'firebase/auth'
 import { ArrowUpRight, Bookmark, Eye, Heart, MessageSquare, Trash2 } from 'lucide-react'
+import { LoadingState, Spinner } from '../components/Loader'
 import type { BlogComment, Post, PostStats } from '../types'
 import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
@@ -27,7 +28,7 @@ function getStoredList(key: string): string[] {
   }
 }
 
-export default function Blog() {
+export default function Posts() {
   const { t } = useTranslation()
   const [posts, setPosts] = useState<Post[]>(staticPosts)
   const [stats, setStats] = useState<Record<string, PostStats>>({})
@@ -39,6 +40,12 @@ export default function Blog() {
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null)
   const [likedSlugs, setLikedSlugs] = useState<string[]>(() => getStoredList('likedPosts'))
   const [bookmarks, setBookmarks] = useState<string[]>(() => getStoredList('bookmarks'))
+  const [loadingRemote, setLoadingRemote] = useState(isFirebaseConfigured)
+  const [commentingSlug, setCommentingSlug] = useState<string | null>(null)
+  const [replyingBusy, setReplyingBusy] = useState(false)
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null)
+  const [bookmarkingSlug, setBookmarkingSlug] = useState<string | null>(null)
+  const [actionError, setActionError] = useState('')
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -101,6 +108,8 @@ export default function Blog() {
         }
       } catch {
         // gracefully keep static posts when Firebase is unreachable
+      } finally {
+        if (active) setLoadingRemote(false)
       }
     })()
 
@@ -133,6 +142,7 @@ export default function Blog() {
     const exists = bookmarks.includes(slug)
     const updated = exists ? bookmarks.filter((b) => b !== slug) : [...bookmarks, slug]
     setBookmarks(updated)
+    setBookmarkingSlug(slug)
     try {
       localStorage.setItem('bookmarks', JSON.stringify(updated))
       const uid = auth?.currentUser?.uid
@@ -146,6 +156,8 @@ export default function Blog() {
       trackEvent(exists ? 'remove_bookmark' : 'add_bookmark', { slug })
     } catch {
       // keep local bookmark state
+    } finally {
+      setBookmarkingSlug(null)
     }
   }
 
@@ -153,40 +165,64 @@ export default function Blog() {
     e.preventDefault()
     const text = (commentDrafts[slug] || '').trim()
     if (!user || !text) return
-    await addComment({
-      slug,
-      uid: user.uid,
-      authorName: user.displayName || user.email?.split('@')[0] || 'Reader',
-      text,
-    })
-    setCommentDrafts((prev) => ({ ...prev, [slug]: '' }))
-    const updated = await fetchComments(slug)
-    setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
-    trackEvent('add_comment', { slug })
+    setActionError('')
+    setCommentingSlug(slug)
+    try {
+      await addComment({
+        slug,
+        uid: user.uid,
+        authorName: user.displayName || user.email?.split('@')[0] || 'Reader',
+        text,
+      })
+      setCommentDrafts((prev) => ({ ...prev, [slug]: '' }))
+      const updated = await fetchComments(slug)
+      setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
+      trackEvent('add_comment', { slug })
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not post comment.')
+    } finally {
+      setCommentingSlug(null)
+    }
   }
 
   const handleDeleteComment = async (slug: string, commentId: string) => {
-    await deleteComment(commentId)
-    const updated = await fetchComments(slug)
-    setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
+    setActionError('')
+    setDeletingCommentId(commentId)
+    try {
+      await deleteComment(commentId)
+      const updated = await fetchComments(slug)
+      setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete comment.')
+    } finally {
+      setDeletingCommentId(null)
+    }
   }
 
   const handleAddReply = async (e: FormEvent<HTMLFormElement>, slug: string, parentId: string) => {
     e.preventDefault()
     const text = replyDraft.trim()
     if (!user || !text) return
-    await addComment({
-      slug,
-      uid: user.uid,
-      authorName: user.displayName || user.email?.split('@')[0] || 'Reader',
-      text,
-      parentId,
-    })
-    setReplyDraft('')
-    setReplyingTo(null)
-    const updated = await fetchComments(slug)
-    setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
-    trackEvent('add_reply', { slug })
+    setActionError('')
+    setReplyingBusy(true)
+    try {
+      await addComment({
+        slug,
+        uid: user.uid,
+        authorName: user.displayName || user.email?.split('@')[0] || 'Reader',
+        text,
+        parentId,
+      })
+      setReplyDraft('')
+      setReplyingTo(null)
+      const updated = await fetchComments(slug)
+      setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
+      trackEvent('add_reply', { slug })
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not post reply.')
+    } finally {
+      setReplyingBusy(false)
+    }
   }
 
   return (
@@ -204,13 +240,16 @@ export default function Blog() {
         <a
           href={profile.socials.devto}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="text-sm font-medium text-accent hover:underline inline-flex items-center gap-1 shrink-0"
         >
           {t('blog.devtoProfile')}
           <ArrowUpRight className="w-4 h-4" />
         </a>
       </header>
+
+      {loadingRemote && <LoadingState label="Syncing latest posts..." className="py-1" />}
+      {actionError && <p className="text-sm text-red-500">{actionError}</p>}
 
       <div className="space-y-6">
         {posts.map((post) => {
@@ -252,20 +291,25 @@ export default function Blog() {
                   <button
                     type="button"
                     onClick={() => handleBookmark(post.slug)}
+                    disabled={bookmarkingSlug === post.slug}
                     aria-label={
                       bookmarks.includes(post.slug)
                         ? `${t('blog.removeBookmark')} for ${post.title}`
                         : `${t('blog.bookmark')} ${post.title}`
                     }
-                    className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-60 ${
                       bookmarks.includes(post.slug) ? 'text-accent' : 'hover:text-accent'
                     }`}
                   >
-                    <Bookmark
-                      className={`w-3.5 h-3.5 ${
-                        bookmarks.includes(post.slug) ? 'fill-current' : ''
-                      }`}
-                    />
+                    {bookmarkingSlug === post.slug ? (
+                      <Spinner className="w-3.5 h-3.5" />
+                    ) : (
+                      <Bookmark
+                        className={`w-3.5 h-3.5 ${
+                          bookmarks.includes(post.slug) ? 'fill-current' : ''
+                        }`}
+                      />
+                    )}
                   </button>
                 </div>
               </div>
@@ -275,7 +319,7 @@ export default function Blog() {
                   <a
                     href={post.url}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="hover:text-accent transition-colors"
                   >
                     {post.title}
@@ -328,7 +372,7 @@ export default function Blog() {
                   <a
                     href={post.url}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
                   >
                     {t('blog.readFull')} {post.platform}
@@ -345,7 +389,9 @@ export default function Blog() {
                     {t('blog.comments')} ({postComments.length})
                   </div>
 
-                  {postComments.length === 0 ? (
+                  {loadingRemote && postComments.length === 0 ? (
+                    <LoadingState label="Loading comments..." className="py-1" />
+                  ) : postComments.length === 0 ? (
                     <p className="text-xs text-subtle">{t('blog.noComments')}</p>
                   ) : (
                     <div className="space-y-3">
@@ -384,11 +430,16 @@ export default function Blog() {
                                     {canDelete && (
                                       <button
                                         type="button"
+                                        disabled={deletingCommentId === c.id}
                                         onClick={() => handleDeleteComment(post.slug, c.id)}
                                         aria-label={t('blog.deleteComment')}
-                                        className="p-1 text-subtle hover:text-red-500 cursor-pointer"
+                                        className="p-1 text-subtle hover:text-red-500 cursor-pointer disabled:opacity-60"
                                       >
-                                        <Trash2 className="w-3.5 h-3.5" />
+                                        {deletingCommentId === c.id ? (
+                                          <Spinner className="w-3.5 h-3.5" />
+                                        ) : (
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        )}
                                       </button>
                                     )}
                                   </div>
@@ -411,8 +462,10 @@ export default function Blog() {
                                     <div className="flex gap-2">
                                       <button
                                         type="submit"
-                                        className="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                                        disabled={replyingBusy}
+                                        className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-60"
                                       >
+                                        {replyingBusy && <Spinner className="w-3 h-3" />}
                                         {t('blog.sendReply')}
                                       </button>
                                       <button
@@ -448,11 +501,16 @@ export default function Blog() {
                                         {canDeleteReply && (
                                           <button
                                             type="button"
+                                            disabled={deletingCommentId === r.id}
                                             onClick={() => handleDeleteComment(post.slug, r.id)}
                                             aria-label={t('blog.deleteComment')}
-                                            className="p-1 text-subtle hover:text-red-500 cursor-pointer shrink-0"
+                                            className="p-1 text-subtle hover:text-red-500 cursor-pointer shrink-0 disabled:opacity-60"
                                           >
-                                            <Trash2 className="w-3.5 h-3.5" />
+                                            {deletingCommentId === r.id ? (
+                                              <Spinner className="w-3.5 h-3.5" />
+                                            ) : (
+                                              <Trash2 className="w-3.5 h-3.5" />
+                                            )}
                                           </button>
                                         )}
                                       </div>
@@ -484,8 +542,10 @@ export default function Blog() {
                       />
                       <button
                         type="submit"
-                        className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer shrink-0"
+                        disabled={commentingSlug === post.slug}
+                        className="btn-primary inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer shrink-0 disabled:opacity-60"
                       >
+                        {commentingSlug === post.slug && <Spinner className="w-3.5 h-3.5" />}
                         {t('blog.postComment')}
                       </button>
                     </form>

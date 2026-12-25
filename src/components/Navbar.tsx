@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { onAuthStateChanged, type User } from 'firebase/auth'
-import { Download, Menu, Moon, Sun, User as UserIcon, X } from 'lucide-react'
+import { Menu, Moon, Sun, User as UserIcon, X } from 'lucide-react'
 import { auth, isFirebaseConfigured } from '../lib/firebase'
-import { useResumeUrl } from '../hooks/useResumeUrl'
 import type { RouteId, ThemeMode } from '../types'
 
 interface NavbarProps {
@@ -12,11 +11,11 @@ interface NavbarProps {
   onToggleTheme: () => void
 }
 
-const NAV_ITEMS = [
+const NAV_ITEMS: { id: RouteId; key: string; href: string }[] = [
   { id: 'home', key: 'nav.home', href: '#/' },
   { id: 'experience', key: 'nav.experience', href: '#/experience' },
   { id: 'projects', key: 'nav.projects', href: '#/projects' },
-  { id: 'blog', key: 'nav.blog', href: '#/posts' },
+  { id: 'posts', key: 'nav.blog', href: '#/posts' },
   { id: 'publications', key: 'nav.publications', href: '#/publications' },
 ]
 
@@ -24,7 +23,6 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
   const [open, setOpen] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const { t, i18n } = useTranslation()
-  const resumeUrl = useResumeUrl()
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -77,15 +75,6 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <a
-              href={resumeUrl}
-              download="Saarthak_Gupta_Resume.pdf"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rule text-ink hover:bg-surface transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              {t('nav.resume')}
-            </a>
-
             <button
               type="button"
               onClick={toggleLanguage}
@@ -121,6 +110,7 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-label={t('nav.toggleMenu')}
+              aria-expanded={open}
               className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule text-muted hover:text-ink cursor-pointer"
             >
               {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -148,22 +138,13 @@ export default function Navbar({ route, theme, onToggleTheme }: NavbarProps) {
               )
             })}
           </div>
-          <div className="pt-2 space-y-1">
+          <div className="pt-2">
             <a
               href="#/account"
               onClick={() => setOpen(false)}
               className="block py-2.5 px-2 rounded-lg text-sm text-muted hover:text-ink"
             >
               {user ? `${t('nav.account')} (${user.email})` : t('nav.signIn')}
-            </a>
-            <a
-              href={resumeUrl}
-              download="Saarthak_Gupta_Resume.pdf"
-              onClick={() => setOpen(false)}
-              className="inline-flex items-center gap-1.5 py-2.5 px-2 text-sm font-medium text-accent"
-            >
-              <Download className="w-4 h-4" />
-              {t('nav.downloadResume')}
             </a>
           </div>
         </div>

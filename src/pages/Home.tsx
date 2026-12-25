@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import ContactSection from '../components/ContactSection'
 import ProjectCard from '../components/ProjectCard'
 import { profile } from '../data/profile'
 import { posts } from '../data/posts'
-import { useResumeUrl } from '../hooks/useResumeUrl'
 
 export default function Home() {
   const { t } = useTranslation()
-  const resumeUrl = useResumeUrl()
   const featuredProjects = profile.projects.filter((p) => p.featured).slice(0, 6)
   const latestPost = posts[0]
   const paper = profile.publications[0]
@@ -37,7 +35,7 @@ export default function Home() {
             <a
               href={qSlope?.demo || qSlope?.github}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline text-ink font-medium"
             >
               Q-slope Calculator
@@ -46,7 +44,7 @@ export default function Home() {
             <a
               href={moviesIndex?.playStore || moviesIndex?.github}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline text-ink font-medium"
             >
               Movies Index
@@ -63,18 +61,10 @@ export default function Home() {
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
-              href="#/blog"
+              href="#/posts"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface transition-colors"
             >
               {t('home.readBlog')}
-            </a>
-            <a
-              href={resumeUrl}
-              download="Saarthak_Gupta_Resume.pdf"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-ink transition-colors"
-            >
-              {t('home.resumePdf')}
-              <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
 
@@ -85,7 +75,7 @@ export default function Home() {
             <a
               href={profile.socials.github}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline"
             >
               GitHub
@@ -93,7 +83,7 @@ export default function Home() {
             <a
               href={profile.socials.linkedin}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline"
             >
               LinkedIn
@@ -101,7 +91,7 @@ export default function Home() {
             <a
               href={profile.socials.scholar}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline"
             >
               Google Scholar
@@ -109,7 +99,7 @@ export default function Home() {
             <a
               href={profile.socials.devto}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="link-underline"
             >
               DEV.to
@@ -203,7 +193,7 @@ export default function Home() {
       {/* Writing & Research */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-rule pt-14">
         <a
-          href="#/blog"
+          href="#/posts"
           className="group rounded-xl border border-rule bg-surface/60 p-6 hover:border-[var(--accent)] transition-colors flex flex-col justify-between"
         >
           <div>

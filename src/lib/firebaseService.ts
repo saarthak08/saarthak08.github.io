@@ -244,27 +244,3 @@ export async function deleteComment(id: string) {
   const firestore = requireDb()
   await deleteDoc(doc(firestore, 'comments', id))
 }
-
-// ---------- Resume Config (Firestore) ----------
-
-export async function fetchResumeUrl(fallbackUrl: string): Promise<string> {
-  if (!isFirebaseConfigured || !db) return fallbackUrl
-  try {
-    const snap = await getDoc(doc(db, 'siteConfig', 'resume'))
-    const url = snap.exists() ? (snap.data().url as string | undefined) : undefined
-    if (url) return url
-  } catch {
-    // fallback gracefully
-  }
-  return fallbackUrl
-}
-
-export async function saveResumeUrl(url: string): Promise<string> {
-  const firestore = requireDb()
-  await setDoc(
-    doc(firestore, 'siteConfig', 'resume'),
-    { url: url.trim(), updatedAt: serverTimestamp() },
-    { merge: true },
-  )
-  return url.trim()
-}

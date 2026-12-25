@@ -21,6 +21,7 @@ import {
   Shield,
   Trash2,
 } from 'lucide-react'
+import { LoadingState, Spinner } from '../components/Loader'
 import {
   ADMIN_EMAIL,
   auth,
@@ -43,6 +44,14 @@ function readLocalBookmarks(): string[] {
 export default function Account() {
   const { t } = useTranslation()
   const [user, setUser] = useState<User | null>(null)
+  const [authReady, setAuthReady] = useState(!isFirebaseConfigured)
+  const [authBusy, setAuthBusy] = useState(false)
+  const [googleBusy, setGoogleBusy] = useState(false)
+  const [syncingBookmarks, setSyncingBookmarks] = useState(false)
+  const [savingName, setSavingName] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
@@ -57,8 +66,10 @@ export default function Account() {
     if (!isFirebaseConfigured || !auth) return
     return onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser)
+      setAuthReady(true)
       if (currentUser) {
         setNewName(currentUser.displayName || '')
+        setSyncingBookmarks(true)
         try {
           const remote = await fetchUserBookmarks(currentUser.uid)
           const merged = Array.from(new Set([...readLocalBookmarks(), ...remote]))
@@ -67,6 +78,8 @@ export default function Account() {
           await saveUserBookmarks(currentUser.uid, merged)
         } catch {
           // keep local bookmarks
+        } finally {
+          setSyncingBookmarks(false)
         }
       }
     })
@@ -79,6 +92,7 @@ export default function Account() {
     if (!auth) return
     setError('')
     setFeedback('')
+    setAuthBusy(true)
     try {
       if (mode === 'signup') {
         const cred = await createUserWithEmailAndPassword(auth, email, password)
@@ -97,6 +111,8 @@ export default function Account() {
       setPassword('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.')
+    } finally {
+      setAuthBusy(false)
     }
   }
 
@@ -104,11 +120,24 @@ export default function Account() {
     if (!auth || !googleProvider) return
     setError('')
     setFeedback('')
+    setGoogleBusy(true)
     try {
       await signInWithPopup(auth, googleProvider)
       trackEvent('login', { method: 'google' })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Google sign-in failed.')
+    } finally {
+      setGoogleBusy(false)
+    }
+  }
+
+  const handleSignOut = async () => {
+    if (!auth) return
+    setSigningOut(true)
+    try {
+      await signOut(auth)
+    } finally {
+      setSigningOut(false)
     }
   }
 
@@ -117,6 +146,7 @@ export default function Account() {
     if (!user || !newName.trim()) return
     setError('')
     setFeedback('')
+    setSavingName(true)
     try {
       await updateProfile(user, { displayName: newName.trim() })
       setUser({ ...user, displayName: newName.trim() } as User)
@@ -124,6 +154,8 @@ export default function Account() {
       setFeedback('Display name updated.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not update display name.')
+    } finally {
+      setSavingName(false)
     }
   }
 
@@ -131,18 +163,26 @@ export default function Account() {
     if (!auth?.currentUser) return
     setError('')
     setFeedback('')
+    setResending(true)
     try {
       await sendEmailVerification(auth.currentUser)
       setFeedback('Verification email sent. Check your inbox.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send verification email.')
+    } finally {
+      setResending(false)
     }
   }
 
   const handleRefreshUser = async () => {
     if (!auth?.currentUser) return
-    await auth.currentUser.reload()
-    setUser({ ...auth.currentUser } as User)
+    setRefreshing(true)
+    try {
+      await auth.currentUser.reload()
+      setUser({ ...auth.currentUser } as User)
+    } finally {
+      setRefreshing(false)
+    }
   }
 
   const removeBookmark = async (slug: string) => {
@@ -160,10 +200,10 @@ export default function Account() {
 
   const resolveLabel = (slug: string) => {
     const post = staticPosts.find((p) => p.slug === slug)
-    if (post) return { title: post.title, type: t('nav.blog'), href: post.url || '#/blog' }
+    if (post) return { title: post.title, type: t('nav.blog'), href: post.url || '#/posts' }
     const proj = profile.projects.find((p) => p.name === slug)
     if (proj) return { title: proj.title, type: t('nav.projects'), href: proj.demo || proj.github }
-    return { title: slug, type: t('account.savedItems'), href: '#/blog' }
+    return { title: slug, type: t('account.savedItems'), href: '#/posts' }
   }
 
   return (
@@ -185,6 +225,8 @@ export default function Account() {
 
         {!isFirebaseConfigured ? (
           <p className="text-sm text-muted">{t('account.notConfigured')}</p>
+        ) : !authReady ? (
+          <LoadingState label="Checking session..." />
         ) : user ? (
           <div className="rounded-xl border border-rule bg-surface/60 p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -226,10 +268,11 @@ export default function Account() {
 
               <button
                 type="button"
-                onClick={() => auth && signOut(auth)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer w-full sm:w-auto shrink-0"
+                disabled={signingOut}
+                onClick={handleSignOut}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer w-full sm:w-auto shrink-0 disabled:opacity-60"
               >
-                <LogOut className="w-4 h-4" />
+                {signingOut ? <Spinner className="w-4 h-4" /> : <LogOut className="w-4 h-4" />}
                 {t('account.signOut')}
               </button>
             </div>
@@ -250,8 +293,10 @@ export default function Account() {
                   <div className="flex gap-2">
                     <button
                       type="submit"
-                      className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer flex-1 sm:flex-none"
+                      disabled={savingName}
+                      className="btn-primary inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer flex-1 sm:flex-none disabled:opacity-60"
                     >
+                      {savingName && <Spinner className="w-3.5 h-3.5" />}
                       Save
                     </button>
                     <button
@@ -281,18 +326,28 @@ export default function Account() {
                     <>
                       <button
                         type="button"
+                        disabled={resending}
                         onClick={handleResendVerification}
-                        className="inline-flex items-center gap-1.5 text-accent hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-accent hover:underline cursor-pointer disabled:opacity-60"
                       >
-                        <MailCheck className="w-3.5 h-3.5" />
+                        {resending ? (
+                          <Spinner className="w-3.5 h-3.5" />
+                        ) : (
+                          <MailCheck className="w-3.5 h-3.5" />
+                        )}
                         Resend verification email
                       </button>
                       <button
                         type="button"
+                        disabled={refreshing}
                         onClick={handleRefreshUser}
-                        className="inline-flex items-center gap-1.5 text-muted hover:text-ink cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-muted hover:text-ink cursor-pointer disabled:opacity-60"
                       >
-                        <RefreshCw className="w-3.5 h-3.5" />
+                        {refreshing ? (
+                          <Spinner className="w-3.5 h-3.5" />
+                        ) : (
+                          <RefreshCw className="w-3.5 h-3.5" />
+                        )}
                         Refresh status
                       </button>
                     </>
@@ -365,16 +420,19 @@ export default function Account() {
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
                   type="submit"
-                  className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
+                  disabled={authBusy || googleBusy}
+                  className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer disabled:opacity-60"
                 >
-                  <LogIn className="w-4 h-4" />
+                  {authBusy ? <Spinner className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
                   {mode === 'signup' ? t('account.createAccount') : t('account.login')}
                 </button>
                 <button
                   type="button"
+                  disabled={authBusy || googleBusy}
                   onClick={handleGoogle}
-                  className="px-4 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page cursor-pointer disabled:opacity-60"
                 >
+                  {googleBusy && <Spinner className="w-4 h-4" />}
                   {t('account.continueGoogle')}
                 </button>
               </div>
@@ -385,17 +443,20 @@ export default function Account() {
 
       {/* Bookmarks list */}
       <section className="border-t border-rule pt-8 sm:pt-10 space-y-4">
-        <div className="flex items-center gap-2">
-          <Bookmark className="w-4 h-4 text-accent" />
-          <h2 className="font-display text-xl font-bold text-ink">
-            {t('account.savedItems')} ({bookmarks.length})
-          </h2>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Bookmark className="w-4 h-4 text-accent" />
+            <h2 className="font-display text-xl font-bold text-ink">
+              {t('account.savedItems')} ({bookmarks.length})
+            </h2>
+          </div>
+          {syncingBookmarks && <LoadingState label="Syncing..." className="py-0 text-xs" />}
         </div>
 
         {bookmarks.length === 0 ? (
           <p className="text-sm text-muted border border-dashed border-rule rounded-xl p-5 sm:p-6">
             {t('account.noBookmarks')}{' '}
-            <a href="#/blog" className="link-underline text-accent">
+            <a href="#/posts" className="link-underline text-accent">
               {t('nav.blog')}
             </a>{' '}
             {t('account.noBookmarksSuffix')}
@@ -414,7 +475,7 @@ export default function Account() {
                     <a
                       href={item.href}
                       target={item.href.startsWith('http') ? '_blank' : undefined}
-                      rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
+                      rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                       className="block font-medium text-ink hover:text-accent truncate"
                     >
                       {item.title}

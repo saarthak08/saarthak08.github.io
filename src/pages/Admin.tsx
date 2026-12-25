@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Markdown from 'react-markdown'
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
 import { LogIn, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import { LoadingState, Spinner } from '../components/Loader'
 import type { ContactMessage, NoteFormData, Post, PostFormData, PrivateNote } from '../types'
 import { ADMIN_EMAIL, auth, googleProvider, isFirebaseConfigured } from '../lib/firebase'
 import {
@@ -11,17 +12,14 @@ import {
   fetchAllPostsAdmin,
   fetchContactMessages,
   fetchNotes,
-  fetchResumeUrl,
   saveNote,
   savePost,
-  saveResumeUrl,
 } from '../lib/firebaseService'
-import { profile } from '../data/profile'
 
 const EMPTY_POST: PostFormData = {
   slug: '',
   title: '',
-  platform: 'Blog',
+  platform: 'Posts',
   date: '',
   readTime: '5 min read',
   tags: '',
@@ -41,7 +39,9 @@ const EMPTY_NOTE: NoteFormData = {
 export default function Admin() {
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured)
-  const [tab, setTab] = useState<'posts' | 'notes' | 'messages' | 'resume'>('posts')
+  const [signingIn, setSigningIn] = useState(false)
+  const [loadingData, setLoadingData] = useState(true)
+  const [tab, setTab] = useState<'posts' | 'notes' | 'messages'>('posts')
   const [posts, setPosts] = useState<Post[]>([])
   const [messages, setMessages] = useState<ContactMessage[]>([])
   const [notes, setNotes] = useState<PrivateNote[]>([])
@@ -49,11 +49,12 @@ export default function Admin() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
   const [form, setForm] = useState<PostFormData>(EMPTY_POST)
   const [noteForm, setNoteForm] = useState<NoteFormData>(EMPTY_NOTE)
+  const [savingPost, setSavingPost] = useState(false)
   const [savingNote, setSavingNote] = useState(false)
-  const [resumeUrl, setResumeUrl] = useState(profile.resumeUrl)
-  const [savingResume, setSavingResume] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [previewBody, setPreviewBody] = useState(false)
   const [feedback, setFeedback] = useState('')
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -66,34 +67,38 @@ export default function Admin() {
   const isAdmin = Boolean(user && user.emailVerified && user.email === ADMIN_EMAIL)
 
   const loadData = async () => {
-    const [allPosts, allMessages, allNotes] = await Promise.all([
-      fetchAllPostsAdmin(),
-      fetchContactMessages(),
-      fetchNotes(),
-    ])
-    setPosts(allPosts)
-    setMessages(allMessages)
-    setNotes(allNotes)
+    setLoadingData(true)
+    try {
+      const [allPosts, allMessages, allNotes] = await Promise.all([
+        fetchAllPostsAdmin(),
+        fetchContactMessages(),
+        fetchNotes(),
+      ])
+      setPosts(allPosts)
+      setMessages(allMessages)
+      setNotes(allNotes)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load dashboard data.')
+    } finally {
+      setLoadingData(false)
+    }
   }
 
   useEffect(() => {
     if (!isAdmin) return
     let active = true
-    Promise.all([
-      fetchAllPostsAdmin(),
-      fetchContactMessages(),
-      fetchNotes(),
-      fetchResumeUrl ? fetchResumeUrl(profile.resumeUrl) : Promise.resolve(profile.resumeUrl),
-    ])
-      .then(([allPosts, allMessages, allNotes, currentResume]) => {
+    Promise.all([fetchAllPostsAdmin(), fetchContactMessages(), fetchNotes()])
+      .then(([allPosts, allMessages, allNotes]) => {
         if (!active) return
         setPosts(allPosts)
         setMessages(allMessages)
         setNotes(allNotes)
-        setResumeUrl(currentResume)
       })
       .catch((err) => {
-        if (active) setFeedback(err.message)
+        if (active) setError(err instanceof Error ? err.message : 'Could not load dashboard data.')
+      })
+      .finally(() => {
+        if (active) setLoadingData(false)
       })
     return () => {
       active = false
@@ -113,18 +118,30 @@ export default function Admin() {
           Add your Firebase web config keys in <code className="font-mono">.env.local</code>{' '}
           (locally) and as GitHub Actions Repository Variables (for production) using{' '}
           <code className="font-mono">.env.example</code> as a template, then deploy{' '}
-          <code className="font-mono">firestore.rules</code> and{' '}
-          <code className="font-mono">storage.rules</code>.
+          <code className="font-mono">firestore.rules</code>.
         </p>
       </div>
     )
   }
 
   if (!authReady) {
-    return <div className="pt-20 text-sm text-muted">Checking session…</div>
+    return <LoadingState label="Checking session..." className="pt-20" />
   }
 
   if (!user) {
+    const handleGoogleSignIn = async () => {
+      if (!auth || !googleProvider) return
+      setError('')
+      setSigningIn(true)
+      try {
+        await signInWithPopup(auth, googleProvider)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Sign-in failed.')
+      } finally {
+        setSigningIn(false)
+      }
+    }
+
     return (
       <div className="pt-14 sm:pt-20 max-w-lg space-y-6">
         <div>
@@ -133,16 +150,18 @@ export default function Admin() {
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink">Sign in</h1>
           <p className="mt-2 text-sm text-muted">
-            Sign in with your authorized Google account to manage blog posts, private notes, and
+            Sign in with your authorized Google account to manage posts, private notes, and
             messages.
           </p>
         </div>
+        {error && <p className="text-sm text-red-500">{error}</p>}
         <button
           type="button"
-          onClick={() => auth && googleProvider && signInWithPopup(auth, googleProvider)}
-          className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
+          disabled={signingIn}
+          onClick={handleGoogleSignIn}
+          className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer disabled:opacity-60"
         >
-          <LogIn className="w-4 h-4" />
+          {signingIn ? <Spinner className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
           Sign in with Google
         </button>
       </div>
@@ -171,6 +190,8 @@ export default function Admin() {
   const handleSavePost = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFeedback('')
+    setError('')
+    setSavingPost(true)
     try {
       await savePost(form, editingId)
       setForm(EMPTY_POST)
@@ -178,7 +199,9 @@ export default function Admin() {
       setFeedback('Post saved.')
       await loadData()
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Could not save post.')
+      setError(err instanceof Error ? err.message : 'Could not save post.')
+    } finally {
+      setSavingPost(false)
     }
   }
 
@@ -187,7 +210,7 @@ export default function Admin() {
     setForm({
       slug: post.slug || '',
       title: post.title || '',
-      platform: post.platform || 'Blog',
+      platform: post.platform || 'Posts',
       date: post.date || '',
       readTime: post.readTime || '',
       tags: (post.tags || []).join(', '),
@@ -200,9 +223,23 @@ export default function Admin() {
     })
   }
 
+  const handleDeletePost = async (id: string) => {
+    setError('')
+    setDeletingId(id)
+    try {
+      await deletePost(id)
+      await loadData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete post.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const handleSaveNote = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFeedback('')
+    setError('')
     setSavingNote(true)
     try {
       await saveNote(noteForm, editingNoteId)
@@ -211,7 +248,7 @@ export default function Admin() {
       setFeedback('Note saved.')
       await loadData()
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Could not save note.')
+      setError(err instanceof Error ? err.message : 'Could not save note.')
     } finally {
       setSavingNote(false)
     }
@@ -223,6 +260,32 @@ export default function Admin() {
       title: note.title || '',
       content: note.content || '',
     })
+  }
+
+  const handleDeleteNote = async (note: PrivateNote) => {
+    setError('')
+    setDeletingId(note.id)
+    try {
+      await deleteNote(note)
+      await loadData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete note.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  const handleDeleteMessage = async (id: string) => {
+    setError('')
+    setDeletingId(id)
+    try {
+      await deleteContactMessage(id)
+      await loadData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete message.')
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   return (
@@ -249,24 +312,25 @@ export default function Admin() {
           { id: 'posts' as const, label: `Posts (${posts.length})` },
           { id: 'notes' as const, label: `Private Notes (${notes.length})` },
           { id: 'messages' as const, label: `Messages (${messages.length})` },
-          { id: 'resume' as const, label: 'Resume' },
-        ].map((t) => (
+        ].map((item) => (
           <button
-            key={t.id}
+            key={item.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setTab(item.id)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium cursor-pointer ${
-              tab === t.id
+              tab === item.id
                 ? 'btn-primary'
                 : 'border border-rule text-muted hover:text-ink hover:bg-surface'
             }`}
           >
-            {t.label}
+            {item.label}
           </button>
         ))}
       </div>
 
+      {loadingData && <LoadingState label="Loading dashboard data..." className="py-1" />}
       {feedback && <p className="text-sm text-accent font-medium">{feedback}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
 
       {tab === 'posts' && (
         <div className="space-y-8">
@@ -393,10 +457,11 @@ export default function Admin() {
 
               <button
                 type="submit"
-                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                disabled={savingPost}
+                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
-                <Plus className="w-4 h-4" />
-                {editingId ? 'Update post' : 'Save post'}
+                {savingPost ? <Spinner className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                {savingPost ? 'Saving...' : editingId ? 'Update post' : 'Save post'}
               </button>
             </div>
           </form>
@@ -427,11 +492,16 @@ export default function Admin() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => post.id && deletePost(post.id).then(loadData)}
-                    className="p-2 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer"
+                    disabled={Boolean(post.id && deletingId === post.id)}
+                    onClick={() => post.id && handleDeletePost(post.id)}
+                    className="p-2 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer disabled:opacity-60"
                     aria-label="Delete post"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    {post.id && deletingId === post.id ? (
+                      <Spinner className="w-4 h-4" />
+                    ) : (
+                      <Trash2 className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -485,7 +555,7 @@ export default function Admin() {
                 disabled={savingNote}
                 className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                {savingNote ? <Spinner className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 {savingNote ? 'Saving...' : editingNoteId ? 'Update note' : 'Save note'}
               </button>
             </div>
@@ -513,11 +583,16 @@ export default function Admin() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteNote(note).then(loadData)}
-                        className="p-1.5 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer"
+                        disabled={deletingId === note.id}
+                        onClick={() => handleDeleteNote(note)}
+                        className="p-1.5 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer disabled:opacity-60"
                         aria-label="Delete note"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        {deletingId === note.id ? (
+                          <Spinner className="w-4 h-4" />
+                        ) : (
+                          <Trash2 className="w-4 h-4" />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -549,73 +624,22 @@ export default function Admin() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => deleteContactMessage(msg.id).then(loadData)}
-                    className="p-1.5 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer"
+                    disabled={deletingId === msg.id}
+                    onClick={() => handleDeleteMessage(msg.id)}
+                    className="p-1.5 rounded-lg border border-rule text-muted hover:text-red-500 cursor-pointer disabled:opacity-60"
                     aria-label="Delete message"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    {deletingId === msg.id ? (
+                      <Spinner className="w-4 h-4" />
+                    ) : (
+                      <Trash2 className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
                 <p className="text-sm text-muted whitespace-pre-wrap">{msg.message}</p>
               </div>
             ))
           )}
-        </div>
-      )}
-
-      {tab === 'resume' && (
-        <div className="rounded-xl border border-rule bg-surface/60 p-6 space-y-5 max-w-2xl">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-ink">Resume PDF URL</h2>
-            <p className="text-sm text-muted mt-1">
-              Set a hosted PDF URL (Google Drive, GitHub Release, or{' '}
-              <code className="font-mono">/Saarthak_Gupta_Resume.pdf</code>) to update the Download
-              Resume button site-wide.
-            </p>
-          </div>
-
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault()
-              setSavingResume(true)
-              setFeedback('')
-              try {
-                await saveResumeUrl(resumeUrl)
-                setFeedback('Resume URL updated.')
-              } catch (err) {
-                setFeedback(err instanceof Error ? err.message : 'Could not update resume URL.')
-              } finally {
-                setSavingResume(false)
-              }
-            }}
-            className="space-y-3"
-          >
-            <input
-              type="text"
-              required
-              value={resumeUrl}
-              onChange={(e) => setResumeUrl(e.target.value)}
-              placeholder="/Saarthak_Gupta_Resume.pdf or https://..."
-              className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink font-mono"
-            />
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={savingResume}
-                className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60 cursor-pointer"
-              >
-                {savingResume ? 'Saving...' : 'Save URL'}
-              </button>
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm font-medium text-accent link-underline"
-              >
-                Open current ↗
-              </a>
-            </div>
-          </form>
         </div>
       )}
     </div>
