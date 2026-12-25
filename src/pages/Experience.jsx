@@ -1,16 +1,20 @@
+import { useTranslation } from 'react-i18next'
 import { profile } from '../data/profile'
 
 export default function Experience() {
+  const { t } = useTranslation()
+
   return (
     <div className="pt-14 sm:pt-20 space-y-16">
       <header>
         <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
-          Career
+          {t('experience.eyebrow')}
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">Experience</h1>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">
+          {t('experience.title')}
+        </h1>
         <p className="mt-3 text-base text-muted max-w-2xl leading-relaxed">
-          5+ years building distributed backend systems, fintech infrastructure, and full-stack
-          products across wealth tech and payments.
+          {t('experience.subtitle')}
         </p>
       </header>
 
@@ -44,7 +48,9 @@ export default function Experience() {
       </section>
 
       <section>
-        <h2 className="font-display text-2xl font-bold text-ink mb-6">Internships</h2>
+        <h2 className="font-display text-2xl font-bold text-ink mb-6">
+          {t('experience.internships')}
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {profile.internships.map((intern) => (
             <div key={intern.company} className="rounded-xl border border-rule bg-surface/60 p-6">
@@ -61,16 +67,16 @@ export default function Experience() {
 
       <section className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-rule pt-12">
         <div className="rounded-xl border border-rule bg-surface/60 p-6">
-          <h2 className="font-display text-xl font-bold text-ink mb-3">Education</h2>
+          <h2 className="font-display text-xl font-bold text-ink mb-3">
+            {t('experience.education')}
+          </h2>
           <p className="text-base font-medium text-ink">{profile.education.degree}</p>
           <p className="text-sm text-muted mt-1">{profile.education.institution}</p>
           <p className="font-mono text-xs text-subtle mt-2">{profile.education.period}</p>
         </div>
 
         <div className="rounded-xl border border-rule bg-surface/60 p-6">
-          <h2 className="font-display text-xl font-bold text-ink mb-3">
-            Honors &amp; Certifications
-          </h2>
+          <h2 className="font-display text-xl font-bold text-ink mb-3">{t('experience.honors')}</h2>
           <ul className="space-y-2 text-sm text-muted list-disc pl-5">
             {profile.awards.map((award) => (
               <li key={award.title}>{award.title}</li>

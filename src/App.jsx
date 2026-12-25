@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import ErrorBoundary from './components/ErrorBoundary'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
-import Experience from './pages/Experience'
-import Projects from './pages/Projects'
-import Blog from './pages/Blog'
-import Publications from './pages/Publications'
+import { trackEvent } from './lib/firebase'
 
-const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications']
+const Experience = lazy(() => import('./pages/Experience'))
+const Projects = lazy(() => import('./pages/Projects'))
+const Blog = lazy(() => import('./pages/Blog'))
+const Publications = lazy(() => import('./pages/Publications'))
+const Admin = lazy(() => import('./pages/Admin'))
+const Account = lazy(() => import('./pages/Account'))
+
+const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications', 'admin', 'account']
 
 const ROUTE_META = {
   home: {
@@ -35,11 +39,23 @@ const ROUTE_META = {
     title: 'Research & Awards — Saarthak Gupta',
     description: 'Peer-reviewed publications, honors, and certifications of Saarthak Gupta.',
   },
+  admin: {
+    title: 'Admin — Saarthak Gupta',
+    description: 'Site administration dashboard.',
+  },
+  account: {
+    title: 'Bookmarks & Account — Saarthak Gupta',
+    description: 'Saved posts, projects, and account sync settings.',
+  },
 }
 
 function parseHash() {
   const raw = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase()
   return VALID_ROUTES.includes(raw) ? raw : 'home'
+}
+
+function PageLoader() {
+  return <div className="pt-20 text-sm text-muted">Loading...</div>
 }
 
 export default function App() {
@@ -77,6 +93,7 @@ export default function App() {
     if (descriptionTag) {
       descriptionTag.setAttribute('content', meta.description)
     }
+    trackEvent('page_view', { page_path: `/#/${route}`, page_title: meta.title })
   }, [route])
 
   useEffect(() => {
@@ -101,11 +118,15 @@ export default function App() {
         </a>
         <Navbar route={route} theme={theme} onToggleTheme={toggleTheme} />
         <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-10">
-          {route === 'home' && <Home />}
-          {route === 'experience' && <Experience />}
-          {route === 'projects' && <Projects />}
-          {route === 'blog' && <Blog />}
-          {route === 'publications' && <Publications />}
+          <Suspense fallback={<PageLoader />}>
+            {route === 'home' && <Home />}
+            {route === 'experience' && <Experience />}
+            {route === 'projects' && <Projects />}
+            {route === 'blog' && <Blog />}
+            {route === 'publications' && <Publications />}
+            {route === 'admin' && <Admin />}
+            {route === 'account' && <Account />}
+          </Suspense>
         </main>
         <Footer />
       </div>
