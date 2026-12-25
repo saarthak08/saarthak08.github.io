@@ -7,8 +7,9 @@ import Experience from './pages/Experience'
 import Projects from './pages/Projects'
 import Blog from './pages/Blog'
 import Publications from './pages/Publications'
+import Admin from './pages/Admin'
 
-const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications']
+const VALID_ROUTES = ['home', 'experience', 'projects', 'blog', 'publications', 'admin']
 
 const ROUTE_META = {
   home: {
@@ -34,6 +35,10 @@ const ROUTE_META = {
   publications: {
     title: 'Research & Awards — Saarthak Gupta',
     description: 'Peer-reviewed publications, honors, and certifications of Saarthak Gupta.',
+  },
+  admin: {
+    title: 'Admin — Saarthak Gupta',
+    description: 'Site administration dashboard.',
   },
 }
 
@@ -106,6 +111,7 @@ export default function App() {
           {route === 'projects' && <Projects />}
           {route === 'blog' && <Blog />}
           {route === 'publications' && <Publications />}
+          {route === 'admin' && <Admin />}
         </main>
         <Footer />
       </div>

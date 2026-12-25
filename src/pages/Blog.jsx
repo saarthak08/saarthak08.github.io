@@ -1,14 +1,108 @@
-import { ArrowUpRight } from 'lucide-react'
-import { posts } from '../data/posts'
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, Eye, Heart } from 'lucide-react'
+import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
+import { isFirebaseConfigured } from '../lib/firebase'
+import {
+  fetchPostStats,
+  fetchPublishedPosts,
+  incrementPostLike,
+  incrementPostView,
+} from '../lib/firebaseService'
+
+function getLikedSlugs() {
+  try {
+    return JSON.parse(localStorage.getItem('likedPosts') || '[]')
+  } catch {
+    return []
+  }
+}
 
 export default function Blog() {
+  const [posts, setPosts] = useState(staticPosts)
+  const [stats, setStats] = useState({})
+  const [likedSlugs, setLikedSlugs] = useState(getLikedSlugs)
+
+  useEffect(() => {
+    if (!isFirebaseConfigured) return
+
+    let active = true
+    ;(async () => {
+      try {
+        const remotePosts = await fetchPublishedPosts()
+        const existingSlugs = new Set(staticPosts.map((p) => p.slug))
+        const merged = [...remotePosts.filter((p) => !existingSlugs.has(p.slug)), ...staticPosts]
+        if (active) setPosts(merged)
+
+        const viewedKey = 'viewedPosts'
+        let viewed = []
+        try {
+          viewed = JSON.parse(sessionStorage.getItem(viewedKey) || '[]')
+        } catch {
+          viewed = []
+        }
+
+        const nextStats = {}
+        await Promise.all(
+          merged.map(async (post) => {
+            if (!viewed.includes(post.slug)) {
+              try {
+                await incrementPostView(post.slug)
+                viewed.push(post.slug)
+              } catch {
+                // ignore view increment failure
+              }
+            }
+            try {
+              nextStats[post.slug] = await fetchPostStats(post.slug)
+            } catch {
+              nextStats[post.slug] = { views: 0, likes: 0 }
+            }
+          }),
+        )
+
+        try {
+          sessionStorage.setItem(viewedKey, JSON.stringify(viewed))
+        } catch {
+          // ignore storage errors
+        }
+
+        if (active) setStats(nextStats)
+      } catch {
+        // gracefully keep static posts when Firebase is unreachable
+      }
+    })()
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleLike = async (slug) => {
+    if (!isFirebaseConfigured || likedSlugs.includes(slug)) return
+    const updated = [...likedSlugs, slug]
+    setLikedSlugs(updated)
+    setStats((prev) => ({
+      ...prev,
+      [slug]: {
+        views: prev[slug]?.views || 0,
+        likes: (prev[slug]?.likes || 0) + 1,
+      },
+    }))
+    try {
+      localStorage.setItem('likedPosts', JSON.stringify(updated))
+      await incrementPostLike(slug)
+    } catch {
+      // keep optimistic UI clean
+    }
+  }
+
   return (
     <div className="pt-14 sm:pt-20 space-y-12">
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
-            Writing
+            Blog
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">Blog</h1>
           <p className="mt-3 text-base text-muted max-w-2xl">
@@ -28,65 +122,93 @@ export default function Blog() {
       </header>
 
       <div className="space-y-6">
-        {posts.map((post) => (
-          <article
-            key={post.slug}
-            className="rounded-xl border border-rule bg-surface/60 p-7 sm:p-9"
-          >
-            <div className="font-mono text-xs text-subtle mb-3">
-              {post.platform} · {post.date} · {post.readTime}
-            </div>
+        {posts.map((post) => {
+          const postStats = stats[post.slug]
+          const isLiked = likedSlugs.includes(post.slug)
 
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-snug">
-              <a
-                href={post.url}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-accent transition-colors"
-              >
-                {post.title}
-              </a>
-            </h2>
+          return (
+            <article
+              key={post.slug}
+              className="rounded-xl border border-rule bg-surface/60 p-7 sm:p-9"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div className="font-mono text-xs text-subtle">
+                  {post.platform} · {post.date} · {post.readTime}
+                </div>
 
-            <p className="mt-4 text-base leading-relaxed text-muted max-w-3xl">{post.excerpt}</p>
+                {isFirebaseConfigured && postStats && (
+                  <div className="flex items-center gap-4 text-xs font-mono text-subtle">
+                    <span className="inline-flex items-center gap-1">
+                      <Eye className="w-3.5 h-3.5" />
+                      {postStats.views}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleLike(post.slug)}
+                      disabled={isLiked}
+                      aria-label={`Like ${post.title}`}
+                      className={`inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default ${
+                        isLiked ? 'text-accent' : 'hover:text-accent'
+                      }`}
+                    >
+                      <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                      {postStats.likes}
+                    </button>
+                  </div>
+                )}
+              </div>
 
-            {post.highlights && (
-              <ul className="mt-6 space-y-2 text-sm sm:text-[15px] leading-relaxed text-muted list-disc pl-5 max-w-3xl">
-                {post.highlights.map((item, i) => (
-                  <li key={i}>{item}</li>
-                ))}
-              </ul>
-            )}
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-snug">
+                {post.url ? (
+                  <a
+                    href={post.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-accent transition-colors"
+                  >
+                    {post.title}
+                  </a>
+                ) : (
+                  post.title
+                )}
+              </h2>
 
-            {post.snippet && (
-              <pre className="mt-6 rounded-lg bg-page border border-rule p-5 overflow-x-auto text-xs sm:text-sm font-mono text-ink leading-relaxed max-w-3xl">
-                <code>{post.snippet}</code>
-              </pre>
-            )}
+              <p className="mt-4 text-base leading-relaxed text-muted max-w-3xl">{post.excerpt}</p>
 
-            <div className="mt-7 pt-5 border-t border-rule flex flex-wrap items-center justify-between gap-4">
-              <span className="font-mono text-xs text-subtle">
-                {post.tags.map((t) => `#${t}`).join('  ')}
-              </span>
-              <a
-                href={post.url}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
-              >
-                Read full article on {post.platform}
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
-            </div>
-          </article>
-        ))}
+              {post.highlights?.length > 0 && (
+                <ul className="mt-6 space-y-2 text-sm sm:text-[15px] leading-relaxed text-muted list-disc pl-5 max-w-3xl">
+                  {post.highlights.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              )}
+
+              {post.snippet && (
+                <pre className="mt-6 rounded-lg bg-page border border-rule p-5 overflow-x-auto text-xs sm:text-sm font-mono text-ink leading-relaxed max-w-3xl">
+                  <code>{post.snippet}</code>
+                </pre>
+              )}
+
+              <div className="mt-7 pt-5 border-t border-rule flex flex-wrap items-center justify-between gap-4">
+                <span className="font-mono text-xs text-subtle">
+                  {(post.tags || []).map((t) => `#${t}`).join('  ')}
+                </span>
+                {post.url && (
+                  <a
+                    href={post.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
+                  >
+                    Read full article on {post.platform}
+                    <ArrowUpRight className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+            </article>
+          )
+        })}
       </div>
-
-      <p className="text-sm text-subtle border-t border-rule pt-6">
-        More write-ups on Temporal workflows, distributed tracing, and PostgreSQL partitioning
-        coming soon. Add new posts in{' '}
-        <code className="font-mono text-muted">src/data/posts.js</code>.
-      </p>
     </div>
   )
 }

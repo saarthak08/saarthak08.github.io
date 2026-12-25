@@ -69,4 +69,10 @@ describe('Portfolio App', () => {
       screen.getByText(/A multi-platform tool for modified Q-slope assessment/i),
     ).toBeInTheDocument()
   })
+
+  it('renders a setup notice on admin when Firebase is not configured', () => {
+    window.location.hash = '#/admin'
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Firebase not configured' })).toBeInTheDocument()
+  })
 })
