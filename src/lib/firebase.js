@@ -2,7 +2,6 @@ import { getAnalytics, isSupported, logEvent } from 'firebase/analytics'
 import { initializeApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
-import { getStorage } from 'firebase/storage'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -22,7 +21,6 @@ export const isFirebaseConfigured = Boolean(
 
 let db = null
 let auth = null
-let storage = null
 let googleProvider = null
 let analyticsPromise = null
 
@@ -30,7 +28,6 @@ if (isFirebaseConfigured) {
   const app = initializeApp(firebaseConfig)
   db = getFirestore(app)
   auth = getAuth(app)
-  storage = getStorage(app)
   googleProvider = new GoogleAuthProvider()
 
   if (firebaseConfig.measurementId && typeof window !== 'undefined') {
@@ -52,4 +49,4 @@ export async function trackEvent(name, params = {}) {
   }
 }
 
-export { db, auth, storage, googleProvider }
+export { db, auth, googleProvider }
