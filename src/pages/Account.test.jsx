@@ -1,0 +1,66 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+
+const mockState = { user: null }
+const mockSignIn = vi.fn().mockResolvedValue(undefined)
+const mockSignUp = vi.fn().mockResolvedValue(undefined)
+const mockGoogle = vi.fn().mockResolvedValue(undefined)
+const mockSignOut = vi.fn().mockResolvedValue(undefined)
+
+vi.mock('../lib/firebase', () => ({
+  auth: {},
+  googleProvider: {},
+  isFirebaseConfigured: true,
+  trackEvent: vi.fn(),
+}))
+
+vi.mock('firebase/auth', () => ({
+  onAuthStateChanged: (_a, cb) => {
+    cb(mockState.user)
+    return () => {}
+  },
+  signInWithEmailAndPassword: (...a) => mockSignIn(...a),
+  createUserWithEmailAndPassword: (...a) => mockSignUp(...a),
+  signInWithPopup: (...a) => mockGoogle(...a),
+  signOut: (...a) => mockSignOut(...a),
+}))
+
+vi.mock('../lib/firebaseService', () => ({
+  fetchUserBookmarks: vi.fn().mockResolvedValue(['Movies-Index']),
+  saveUserBookmarks: vi.fn().mockResolvedValue(undefined),
+}))
+
+import Account from './Account'
+
+describe('Account page', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorage.clear()
+    mockState.user = null
+  })
+
+  it('supports email login, signup toggle, and Google sign-in', async () => {
+    render(<Account />)
+    fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'u@test.com' } })
+    fireEvent.change(screen.getByPlaceholderText(/Password/i), { target: { value: 'secret12' } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Log in' })[1])
+    await waitFor(() => expect(mockSignIn).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign up' }))
+    fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'u2@test.com' } })
+    fireEvent.change(screen.getByPlaceholderText(/Password/i), { target: { value: 'secret12' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }))
+    await waitFor(() => expect(mockGoogle).toHaveBeenCalled())
+  })
+
+  it('syncs and removes bookmarks when signed in', async () => {
+    mockState.user = { uid: 'u1', email: 'u@test.com' }
+    render(<Account />)
+    expect(await screen.findByText('Movies Index')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Movies Index' }))
+    expect(screen.queryByText('Movies Index')).not.toBeInTheDocument()
+  })
+})

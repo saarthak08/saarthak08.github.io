@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Markdown from 'react-markdown'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { LogIn, LogOut, Paperclip, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ADMIN_EMAIL, auth, googleProvider, isFirebaseConfigured } from '../lib/firebase'
@@ -22,6 +23,7 @@ const EMPTY_POST = {
   tags: '',
   url: '',
   excerpt: '',
+  body: '',
   highlights: '',
   snippet: '',
   published: true,
@@ -46,6 +48,7 @@ export default function Admin() {
   const [noteForm, setNoteForm] = useState(EMPTY_NOTE)
   const [noteFiles, setNoteFiles] = useState([])
   const [savingNote, setSavingNote] = useState(false)
+  const [previewBody, setPreviewBody] = useState(false)
   const [feedback, setFeedback] = useState('')
 
   useEffect(() => {
@@ -180,6 +183,7 @@ export default function Admin() {
       tags: (post.tags || []).join(', '),
       url: post.url || '',
       excerpt: post.excerpt || '',
+      body: post.body || '',
       highlights: (post.highlights || []).join('\n'),
       snippet: post.snippet || '',
       published: Boolean(post.published),
@@ -329,6 +333,31 @@ export default function Admin() {
               onChange={(e) => setForm((f) => ({ ...f, excerpt: e.target.value }))}
               className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm text-ink"
             />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-muted">
+                <span>Full article body (Markdown, optional)</span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewBody((v) => !v)}
+                  className="text-accent hover:underline cursor-pointer"
+                >
+                  {previewBody ? 'Edit' : 'Preview'}
+                </button>
+              </div>
+              {previewBody ? (
+                <div className="rounded-lg border border-rule bg-page p-4 text-sm text-ink space-y-3 min-h-[140px]">
+                  <Markdown>{form.body || '*Nothing to preview yet.*'}</Markdown>
+                </div>
+              ) : (
+                <textarea
+                  rows={6}
+                  placeholder="Write full article in Markdown..."
+                  value={form.body}
+                  onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
+                  className="w-full rounded-lg border border-rule bg-page px-3.5 py-2 text-sm font-mono text-ink"
+                />
+              )}
+            </div>
             <textarea
               rows={3}
               placeholder="Key takeaways (one per line)"
