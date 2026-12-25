@@ -116,7 +116,7 @@ export default function Home() {
           <img
             src={profile.avatarUrl}
             alt={profile.name}
-            className="w-28 h-28 sm:w-36 sm:h-36 lg:w-52 lg:h-52 rounded-2xl object-cover border border-rule"
+            className="w-28 h-28 sm:w-36 sm:h-36 lg:w-52 lg:h-52 rounded-2xl object-cover object-[50%_38%] border border-rule"
           />
         </div>
       </section>
