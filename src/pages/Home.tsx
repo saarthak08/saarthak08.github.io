@@ -64,7 +64,7 @@ export default function Home() {
               href="#/posts"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface transition-colors"
             >
-              {t('home.readBlog')}
+              {t('home.readPosts')}
             </a>
           </div>
 

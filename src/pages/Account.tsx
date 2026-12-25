@@ -200,7 +200,7 @@ export default function Account() {
 
   const resolveLabel = (slug: string) => {
     const post = staticPosts.find((p) => p.slug === slug)
-    if (post) return { title: post.title, type: t('nav.blog'), href: post.url || '#/posts' }
+    if (post) return { title: post.title, type: t('nav.posts'), href: `#/posts/${post.slug}` }
     const proj = profile.projects.find((p) => p.name === slug)
     if (proj) return { title: proj.title, type: t('nav.projects'), href: proj.demo || proj.github }
     return { title: slug, type: t('account.savedItems'), href: '#/posts' }
@@ -457,7 +457,7 @@ export default function Account() {
           <p className="text-sm text-muted border border-dashed border-rule rounded-xl p-5 sm:p-6">
             {t('account.noBookmarks')}{' '}
             <a href="#/posts" className="link-underline text-accent">
-              {t('nav.blog')}
+              {t('nav.posts')}
             </a>{' '}
             {t('account.noBookmarksSuffix')}
           </p>

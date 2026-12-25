@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { ArrowUpRight } from 'lucide-react'
 import ProjectCard from '../components/ProjectCard'
 import { profile } from '../data/profile'
+import { useGitHubStats } from '../hooks/useGitHubStats'
 
 const CATEGORIES = ['All', 'Mobile & Research', 'Full-Stack', 'Backend', 'Blockchain']
 
 export default function Projects() {
   const { t } = useTranslation()
   const [active, setActive] = useState('All')
+  const ghStats = useGitHubStats(profile.handle)
 
   const filtered =
     active === 'All'
@@ -60,7 +62,12 @@ export default function Projects() {
 
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filtered.map((project) => (
-          <ProjectCard key={project.name} project={project} showCategory />
+          <ProjectCard
+            key={project.name}
+            project={project}
+            showCategory
+            liveStat={ghStats[project.name]}
+          />
         ))}
       </div>
     </div>

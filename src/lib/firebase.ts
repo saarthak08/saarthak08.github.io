@@ -1,5 +1,6 @@
 import { getAnalytics, isSupported, logEvent, type Analytics } from 'firebase/analytics'
 import { initializeApp } from 'firebase/app'
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
 import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth'
 import { getFirestore, type Firestore } from 'firebase/firestore'
 
@@ -34,6 +35,18 @@ if (isFirebaseConfigured) {
     analyticsPromise = isSupported()
       .then((supported) => (supported ? getAnalytics(app) : null))
       .catch(() => null)
+  }
+
+  const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY
+  if (appCheckSiteKey && typeof window !== 'undefined') {
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+        isTokenAutoRefreshEnabled: true,
+      })
+    } catch {
+      // ignore App Check init errors in restricted environments
+    }
   }
 }
 

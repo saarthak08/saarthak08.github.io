@@ -15,7 +15,7 @@ import {
   type Firestore,
 } from 'firebase/firestore'
 import type {
-  BlogComment,
+  PostComment,
   ContactMessage,
   NoteFormData,
   Post,
@@ -64,7 +64,7 @@ export async function deleteContactMessage(id: string) {
   await deleteDoc(doc(firestore, 'messages', id))
 }
 
-// ---------- Blog Posts CMS ----------
+// ---------- Posts CMS ----------
 
 export async function fetchPublishedPosts(): Promise<Post[]> {
   if (!isFirebaseConfigured || !db) return []
@@ -89,7 +89,7 @@ export async function savePost(post: PostFormData, id: string | null = null): Pr
   const payload = {
     slug: post.slug.trim(),
     title: post.title.trim(),
-    platform: (post.platform || 'Blog').trim(),
+    platform: (post.platform || 'Posts').trim(),
     date: (post.date || '').trim(),
     readTime: (post.readTime || '').trim(),
     tags: Array.isArray(post.tags)
@@ -129,7 +129,7 @@ export async function deletePost(id: string) {
   await deleteDoc(doc(firestore, 'posts', id))
 }
 
-// ---------- Blog Post Stats ----------
+// ---------- Post Stats ----------
 
 export async function fetchPostStats(slug: string): Promise<PostStats> {
   if (!isFirebaseConfigured || !db) return { views: 0, likes: 0 }
@@ -202,9 +202,9 @@ export async function saveUserBookmarks(uid: string, items: string[]) {
   )
 }
 
-// ---------- Blog Comments ----------
+// ---------- Post Comments ----------
 
-export async function fetchComments(slug: string): Promise<BlogComment[]> {
+export async function fetchComments(slug: string): Promise<PostComment[]> {
   if (!isFirebaseConfigured || !db) return []
   const q = query(
     collection(db, 'comments'),
@@ -212,7 +212,7 @@ export async function fetchComments(slug: string): Promise<BlogComment[]> {
     orderBy('createdAt', 'asc'),
   )
   const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<BlogComment, 'id'>) }))
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PostComment, 'id'>) }))
 }
 
 export async function addComment({

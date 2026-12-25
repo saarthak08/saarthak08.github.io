@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import CommandPalette from './components/CommandPalette'
 import ErrorBoundary from './components/ErrorBoundary'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -60,18 +61,37 @@ const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
   },
 }
 
-function parseHash(): RouteId {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase()
-  if (raw === 'blog') {
-    window.history.replaceState(null, '', '#/posts')
-    return 'posts'
+interface ParsedRoute {
+  route: RouteId
+  slug: string | null
+}
+
+function parseHash(): ParsedRoute {
+  const raw = window.location.hash.replace(/^#\/?/, '').trim()
+  const parts = raw.split('/').filter(Boolean)
+  const first = (parts[0] || '').toLowerCase()
+  const slug = parts[1] ? decodeURIComponent(parts.slice(1).join('/')) : null
+
+  if (first === 'blog') {
+    const nextHash = slug ? `#/posts/${slug}` : '#/posts'
+    window.history.replaceState(null, '', nextHash)
+    return { route: 'posts', slug }
   }
-  return VALID_ROUTES.includes(raw as RouteId) ? (raw as RouteId) : 'home'
+
+  if (first === 'posts') {
+    return { route: 'posts', slug }
+  }
+
+  return {
+    route: VALID_ROUTES.includes(first as RouteId) ? (first as RouteId) : 'home',
+    slug: null,
+  }
 }
 
 export default function App() {
   const { t } = useTranslation()
-  const [route, setRoute] = useState<RouteId>(parseHash)
+  const [location, setLocation] = useState<ParsedRoute>(parseHash)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('theme')
@@ -80,6 +100,8 @@ export default function App() {
       return 'dark'
     }
   })
+
+  const { route, slug } = location
 
   useEffect(() => {
     const root = document.documentElement
@@ -106,16 +128,28 @@ export default function App() {
     if (descriptionTag) {
       descriptionTag.setAttribute('content', meta.description)
     }
-    trackEvent('page_view', { page_path: `/#/${route}`, page_title: meta.title })
-  }, [route])
+    const pagePath = slug ? `/#/${route}/${slug}` : `/#/${route}`
+    trackEvent('page_view', { page_path: pagePath, page_title: meta.title })
+  }, [route, slug])
 
   useEffect(() => {
     const onHashChange = () => {
-      setRoute(parseHash())
+      setLocation(parseHash())
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
@@ -129,19 +163,30 @@ export default function App() {
         >
           {t('nav.skipToContent')}
         </a>
-        <Navbar route={route} theme={theme} onToggleTheme={toggleTheme} />
+        <Navbar
+          route={route}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
         <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-10">
           <Suspense fallback={<LoadingState label="Loading page..." className="pt-20" />}>
             {route === 'home' && <Home />}
             {route === 'experience' && <Experience />}
             {route === 'projects' && <Projects />}
-            {route === 'posts' && <Posts />}
+            {route === 'posts' && <Posts activeSlug={slug} />}
             {route === 'publications' && <Publications />}
             {route === 'admin' && <Admin />}
             {route === 'account' && <Account />}
           </Suspense>
         </main>
         <Footer />
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
       </div>
     </ErrorBoundary>
   )

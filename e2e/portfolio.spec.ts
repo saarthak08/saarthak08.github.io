@@ -61,4 +61,16 @@ test.describe('Portfolio E2E', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   })
+
+  test('opens command palette and navigates to a shareable post URL', async ({ page }) => {
+    await page.goto('/#/')
+    await page.getByRole('button', { name: /Open command palette/i }).click()
+    const dialog = page.getByRole('dialog', { name: 'Command palette' })
+    await expect(dialog).toBeVisible()
+
+    await dialog.getByPlaceholder(/Jump to page/i).fill('Feature Flags')
+    await dialog.getByRole('button', { name: /Feature Flags in Spring Boot/i }).click()
+    await expect(page).toHaveURL(/#\/posts\/feature-flags-in-spring-boot-using-aop$/)
+    await expect(page.getByRole('link', { name: /All posts/i })).toBeVisible()
+  })
 })
