@@ -164,13 +164,13 @@ export default function Posts({ activeSlug = null }: PostsProps) {
   }, [posts, activeSlug, searchQuery, selectedTag])
 
   const handleCopyLink = async (slug: string) => {
-    const url = `${window.location.origin}/#/posts/${slug}`
+    const url = `${window.location.origin}/posts/${slug}`
     try {
       await navigator.clipboard.writeText(url)
       setCopiedSlug(slug)
       window.setTimeout(() => setCopiedSlug((prev) => (prev === slug ? null : prev)), 2000)
     } catch {
-      window.location.hash = `#/posts/${slug}`
+      window.history.pushState(null, '', `/posts/${slug}`)
     }
   }
 
@@ -287,7 +287,7 @@ export default function Posts({ activeSlug = null }: PostsProps) {
         <div>
           {activeSlug && (
             <a
-              href="#/posts"
+              href="/posts"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline mb-3"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -380,7 +380,7 @@ export default function Posts({ activeSlug = null }: PostsProps) {
             {activeSlug ? 'Post not found.' : 'No posts match your search or tag filter.'}
           </p>
           {activeSlug && (
-            <a href="#/posts" className="text-sm font-medium text-accent hover:underline">
+            <a href="/posts" className="text-sm font-medium text-accent hover:underline">
               Browse all posts
             </a>
           )}
@@ -463,7 +463,7 @@ export default function Posts({ activeSlug = null }: PostsProps) {
                 </div>
 
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-snug">
-                  <a href={`#/posts/${post.slug}`} className="hover:text-accent transition-colors">
+                  <a href={`/posts/${post.slug}`} className="hover:text-accent transition-colors">
                     {post.title}
                   </a>
                 </h2>
@@ -693,14 +693,14 @@ export default function Posts({ activeSlug = null }: PostsProps) {
                     ) : user ? (
                       <p className="text-xs text-muted">
                         Please verify your email to comment.{' '}
-                        <a href="#/account" className="link-underline text-accent font-medium">
+                        <a href="/account" className="link-underline text-accent font-medium">
                           {t('nav.account')}
                         </a>
                       </p>
                     ) : (
                       <p className="text-xs text-muted">
                         {t('posts.signInToComment')}{' '}
-                        <a href="#/account" className="link-underline text-accent font-medium">
+                        <a href="/account" className="link-underline text-accent font-medium">
                           {t('posts.goToAccount')}
                         </a>
                       </p>

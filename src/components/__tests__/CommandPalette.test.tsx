@@ -4,7 +4,7 @@ import CommandPalette from '../CommandPalette'
 
 describe('CommandPalette', () => {
   beforeEach(() => {
-    window.location.hash = '#/'
+    window.history.replaceState(null, '', '/')
     vi.clearAllMocks()
   })
 
@@ -23,7 +23,7 @@ describe('CommandPalette', () => {
     fireEvent.change(input, { target: { value: 'Experience' } })
     fireEvent.click(screen.getByRole('button', { name: /Experience/i }))
 
-    expect(window.location.hash).toBe('#/experience')
+    expect(window.location.pathname).toBe('/experience')
     expect(onClose).toHaveBeenCalled()
   })
 

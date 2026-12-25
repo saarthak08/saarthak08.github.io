@@ -13,11 +13,11 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS: { id: RouteId; key: string; href: string }[] = [
-  { id: 'home', key: 'nav.home', href: '#/' },
-  { id: 'experience', key: 'nav.experience', href: '#/experience' },
-  { id: 'projects', key: 'nav.projects', href: '#/projects' },
-  { id: 'posts', key: 'nav.posts', href: '#/posts' },
-  { id: 'publications', key: 'nav.publications', href: '#/publications' },
+  { id: 'home', key: 'nav.home', href: '/' },
+  { id: 'experience', key: 'nav.experience', href: '/experience' },
+  { id: 'projects', key: 'nav.projects', href: '/projects' },
+  { id: 'posts', key: 'nav.posts', href: '/posts' },
+  { id: 'publications', key: 'nav.publications', href: '/publications' },
 ]
 
 export default function Navbar({ route, theme, onToggleTheme, onOpenPalette }: NavbarProps) {
@@ -48,7 +48,7 @@ export default function Navbar({ route, theme, onToggleTheme, onOpenPalette }: N
     <header className="sticky top-0 z-50 border-b border-rule bg-page/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
         <a
-          href="#/"
+          href="/"
           className="font-display text-lg font-bold tracking-tight text-ink hover:text-accent transition-colors"
         >
           Saarthak Gupta
@@ -108,7 +108,7 @@ export default function Navbar({ route, theme, onToggleTheme, onOpenPalette }: N
             </button>
 
             <a
-              href="#/account"
+              href="/account"
               aria-label={user ? t('nav.account') : t('nav.signIn')}
               title={user?.email || t('nav.signIn')}
               className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors text-xs font-semibold ${
@@ -154,7 +154,7 @@ export default function Navbar({ route, theme, onToggleTheme, onOpenPalette }: N
           </div>
           <div className="pt-2">
             <a
-              href="#/account"
+              href="/account"
               onClick={() => setOpen(false)}
               className="block py-2.5 px-2 rounded-lg text-sm text-muted hover:text-ink"
             >

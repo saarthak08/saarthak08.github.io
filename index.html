@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Saarthak Gupta — Software Engineer</title>
+    <script>
+      ;(function () {
+        var params = new URLSearchParams(window.location.search)
+        var p = params.get('p')
+        if (p && p.startsWith('/')) {
+          window.history.replaceState(null, '', p)
+        }
+      })()
+    </script>
     <meta
       name="description"
       content="Portfolio and posts of Saarthak Gupta — Software Engineer II at Addepar working on distributed workflow platforms, fintech backends, and observability."

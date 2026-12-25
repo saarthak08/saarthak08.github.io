@@ -20,7 +20,7 @@ function rssFeedPlugin(): Plugin {
       const siteUrl = 'https://saarthak08.github.io'
       const itemsXml = posts
         .map((post) => {
-          const link = `${siteUrl}/#/posts/${post.slug}`
+          const link = `${siteUrl}/posts/${post.slug}`
           const parsedDate = Date.parse(post.date)
           const pubDate = Number.isNaN(parsedDate)
             ? new Date().toUTCString()
@@ -39,7 +39,7 @@ function rssFeedPlugin(): Plugin {
 <rss version="2.0">
   <channel>
     <title>Saarthak Gupta — Posts</title>
-    <link>${siteUrl}/#/posts</link>
+    <link>${siteUrl}/posts</link>
     <description>Posts, notes, and updates by Saarthak Gupta on Spring Boot, Java, distributed systems, and backend engineering.</description>
     <language>en-us</language>
 ${itemsXml}

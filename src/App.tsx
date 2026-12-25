@@ -7,6 +7,7 @@ import Footer from './components/Footer'
 import { LoadingState } from './components/Loader'
 import Home from './pages/Home'
 import { trackEvent } from './lib/firebase'
+import { navigateTo, parseLocation, type ParsedRoute } from './lib/router'
 import type { RouteId, ThemeMode } from './types'
 
 const Experience = lazy(() => import('./pages/Experience'))
@@ -15,16 +16,6 @@ const Posts = lazy(() => import('./pages/Posts'))
 const Publications = lazy(() => import('./pages/Publications'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Account = lazy(() => import('./pages/Account'))
-
-const VALID_ROUTES: RouteId[] = [
-  'home',
-  'experience',
-  'projects',
-  'posts',
-  'publications',
-  'admin',
-  'account',
-]
 
 const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
   home: {
@@ -61,36 +52,12 @@ const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
   },
 }
 
-interface ParsedRoute {
-  route: RouteId
-  slug: string | null
-}
-
-function parseHash(): ParsedRoute {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim()
-  const parts = raw.split('/').filter(Boolean)
-  const first = (parts[0] || '').toLowerCase()
-  const slug = parts[1] ? decodeURIComponent(parts.slice(1).join('/')) : null
-
-  if (first === 'blog') {
-    const nextHash = slug ? `#/posts/${slug}` : '#/posts'
-    window.history.replaceState(null, '', nextHash)
-    return { route: 'posts', slug }
-  }
-
-  if (first === 'posts') {
-    return { route: 'posts', slug }
-  }
-
-  return {
-    route: VALID_ROUTES.includes(first as RouteId) ? (first as RouteId) : 'home',
-    slug: null,
-  }
-}
+const INTERNAL_ROUTE_PATTERN =
+  /^\/(experience|projects|posts|blog|publications|account|admin)(\/|$)/i
 
 export default function App() {
   const { t } = useTranslation()
-  const [location, setLocation] = useState<ParsedRoute>(parseHash)
+  const [location, setLocation] = useState<ParsedRoute>(parseLocation)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
@@ -128,17 +95,45 @@ export default function App() {
     if (descriptionTag) {
       descriptionTag.setAttribute('content', meta.description)
     }
-    const pagePath = slug ? `/#/${route}/${slug}` : `/#/${route}`
+    const pagePath = route === 'home' ? '/' : slug ? `/${route}/${slug}` : `/${route}`
     trackEvent('page_view', { page_path: pagePath, page_title: meta.title })
   }, [route, slug])
 
   useEffect(() => {
-    const onHashChange = () => {
-      setLocation(parseHash())
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+    const syncRoute = () => setLocation(parseLocation())
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener('hashchange', syncRoute)
+    return () => {
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener('hashchange', syncRoute)
     }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  // Intercept internal SPA link clicks for instant client-side navigation
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return
+      }
+      const target = e.target as HTMLElement | null
+      const anchor = target?.closest('a')
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
+      const href = anchor.getAttribute('href')
+      if (!href || !href.startsWith('/')) return
+      if (href === '/' || INTERNAL_ROUTE_PATTERN.test(href)) {
+        e.preventDefault()
+        navigateTo(href)
+      }
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
   }, [])
 
   useEffect(() => {

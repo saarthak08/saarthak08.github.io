@@ -200,10 +200,10 @@ export default function Account() {
 
   const resolveLabel = (slug: string) => {
     const post = staticPosts.find((p) => p.slug === slug)
-    if (post) return { title: post.title, type: t('nav.posts'), href: `#/posts/${post.slug}` }
+    if (post) return { title: post.title, type: t('nav.posts'), href: `/posts/${post.slug}` }
     const proj = profile.projects.find((p) => p.name === slug)
     if (proj) return { title: proj.title, type: t('nav.projects'), href: proj.demo || proj.github }
-    return { title: slug, type: t('account.savedItems'), href: '#/posts' }
+    return { title: slug, type: t('account.savedItems'), href: '/posts' }
   }
 
   return (
@@ -355,7 +355,7 @@ export default function Account() {
 
                   {isAdmin && (
                     <a
-                      href="#/admin"
+                      href="/admin"
                       className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
                     >
                       <Shield className="w-3.5 h-3.5" />
@@ -456,7 +456,7 @@ export default function Account() {
         {bookmarks.length === 0 ? (
           <p className="text-sm text-muted border border-dashed border-rule rounded-xl p-5 sm:p-6">
             {t('account.noBookmarks')}{' '}
-            <a href="#/posts" className="link-underline text-accent">
+            <a href="/posts" className="link-underline text-accent">
               {t('nav.posts')}
             </a>{' '}
             {t('account.noBookmarksSuffix')}

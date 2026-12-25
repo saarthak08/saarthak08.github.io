@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
+import { navigateTo } from '../lib/router'
 import type { ThemeMode } from '../types'
 
 interface CommandPaletteProps {
@@ -37,10 +38,6 @@ interface PaletteItem {
   action: () => void
 }
 
-function navigateTo(hash: string) {
-  window.location.hash = hash
-}
-
 export default function CommandPalette({
   open,
   onClose,
@@ -54,8 +51,8 @@ export default function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null)
 
   const items = useMemo<PaletteItem[]>(() => {
-    const navigate = (hash: string) => {
-      navigateTo(hash)
+    const navigate = (path: string) => {
+      navigateTo(path)
       onClose()
     }
     const pages: PaletteItem[] = [
@@ -65,7 +62,7 @@ export default function CommandPalette({
         label: t('nav.home'),
         keywords: 'home landing overview',
         icon: Home,
-        action: () => navigate('#/'),
+        action: () => navigate('/'),
       },
       {
         id: 'nav-experience',
@@ -73,7 +70,7 @@ export default function CommandPalette({
         label: t('nav.experience'),
         keywords: 'experience career work addepar hatio',
         icon: Briefcase,
-        action: () => navigate('#/experience'),
+        action: () => navigate('/experience'),
       },
       {
         id: 'nav-projects',
@@ -81,7 +78,7 @@ export default function CommandPalette({
         label: t('nav.projects'),
         keywords: 'projects apps code open source',
         icon: Code2,
-        action: () => navigate('#/projects'),
+        action: () => navigate('/projects'),
       },
       {
         id: 'nav-posts',
@@ -89,7 +86,7 @@ export default function CommandPalette({
         label: t('nav.posts'),
         keywords: 'posts articles writing notes',
         icon: FileText,
-        action: () => navigate('#/posts'),
+        action: () => navigate('/posts'),
       },
       {
         id: 'nav-publications',
@@ -97,7 +94,7 @@ export default function CommandPalette({
         label: t('nav.publications'),
         keywords: 'research paper publications awards',
         icon: BookOpen,
-        action: () => navigate('#/publications'),
+        action: () => navigate('/publications'),
       },
       {
         id: 'nav-account',
@@ -105,7 +102,7 @@ export default function CommandPalette({
         label: t('nav.account'),
         keywords: 'account sign in login bookmarks profile',
         icon: User,
-        action: () => navigate('#/account'),
+        action: () => navigate('/account'),
       },
       {
         id: 'nav-admin',
@@ -113,7 +110,7 @@ export default function CommandPalette({
         label: 'Admin CMS',
         keywords: 'admin dashboard cms manage',
         icon: Shield,
-        action: () => navigate('#/admin'),
+        action: () => navigate('/admin'),
       },
     ]
 
@@ -183,7 +180,7 @@ export default function CommandPalette({
       subtitle: post.date,
       keywords: `${post.title} ${post.tags.join(' ')} ${post.platform}`,
       icon: FileText,
-      action: () => navigate(`#/posts/${post.slug}`),
+      action: () => navigate(`/posts/${post.slug}`),
     }))
 
     return [...pages, ...actions, ...postItems, ...projectItems]
