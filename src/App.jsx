@@ -42,7 +42,7 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#111110' : '#f7f6f2')
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0b0d12' : '#ffffff')
     }
     try {
       localStorage.setItem('theme', theme)
@@ -76,7 +76,7 @@ export default function App() {
           Skip to content
         </a>
         <Navbar route={route} theme={theme} onToggleTheme={toggleTheme} />
-        <main id="main-content" className="flex-1 max-w-3xl w-full mx-auto px-5 sm:px-6">
+        <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-10">
           {route === 'home' && <Home />}
           {route === 'experience' && <Experience />}
           {route === 'projects' && <Projects />}
