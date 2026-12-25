@@ -32,9 +32,7 @@ export default function Experience() {
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6">
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
-                    {job.role}
-                  </h2>
+                  <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">{job.role}</h2>
                   <div className="text-sm font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
                     {job.company}
                   </div>

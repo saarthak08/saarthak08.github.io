@@ -83,18 +83,21 @@ export default function Home() {
                   { label: 'LinkedIn', href: profile.socials.linkedin, Icon: LinkedInIcon },
                   { label: 'Scholar', href: profile.socials.scholar, Icon: ScholarIcon },
                   { label: 'DEV.to', href: profile.socials.devto, Icon: DevToIcon },
-                ].map(({ label, href, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-200/50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {label}
-                  </a>
-                ))}
+                ].map((social) => {
+                  const { label, href, Icon } = social
+                  return (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-200/50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {label}
+                    </a>
+                  )
+                })}
               </div>
             </div>
 
