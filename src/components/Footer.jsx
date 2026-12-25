@@ -2,9 +2,9 @@ import { profile } from '../data/profile'
 
 export default function Footer() {
   return (
-    <footer className="max-w-3xl w-full mx-auto px-5 sm:px-6 mt-24">
-      <div className="border-t border-rule py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-muted">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <footer className="max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-10 mt-24">
+      <div className="border-t border-rule py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-muted">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <a href={`mailto:${profile.email}`} className="link-underline">
             Email
           </a>
@@ -42,7 +42,7 @@ export default function Footer() {
           </a>
         </div>
 
-        <p className="font-mono text-[11px] text-subtle">
+        <p className="font-mono text-xs text-subtle">
           {profile.location} · {new Date().getFullYear()}
         </p>
       </div>
