@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Markdown from 'react-markdown'
 import { useTranslation } from 'react-i18next'
 import { onAuthStateChanged } from 'firebase/auth'
 import { ArrowUpRight, Bookmark, Eye, Heart, MessageSquare, Trash2 } from 'lucide-react'
@@ -32,6 +33,7 @@ export default function Blog() {
   const [commentsBySlug, setCommentsBySlug] = useState({})
   const [commentDrafts, setCommentDrafts] = useState({})
   const [user, setUser] = useState(null)
+  const [expandedSlug, setExpandedSlug] = useState(null)
   const [likedSlugs, setLikedSlugs] = useState(() => getStoredList('likedPosts'))
   const [bookmarks, setBookmarks] = useState(() => getStoredList('bookmarks'))
 
@@ -277,6 +279,25 @@ export default function Blog() {
                 <pre className="mt-6 rounded-lg bg-page border border-rule p-5 overflow-x-auto text-xs sm:text-sm font-mono text-ink leading-relaxed max-w-3xl">
                   <code>{post.snippet}</code>
                 </pre>
+              )}
+
+              {post.body && (
+                <div className="mt-6 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedSlug((prev) => (prev === post.slug ? null : post.slug))
+                    }
+                    className="text-sm font-medium text-accent hover:underline cursor-pointer"
+                  >
+                    {expandedSlug === post.slug ? 'Hide article ↑' : 'Read article here ↓'}
+                  </button>
+                  {expandedSlug === post.slug && (
+                    <div className="rounded-lg border border-rule bg-page p-5 sm:p-6 text-sm sm:text-[15px] leading-relaxed text-ink space-y-3 max-w-3xl">
+                      <Markdown>{post.body}</Markdown>
+                    </div>
+                  )}
+                </div>
               )}
 
               <div className="mt-7 pt-5 border-t border-rule flex flex-wrap items-center justify-between gap-4">

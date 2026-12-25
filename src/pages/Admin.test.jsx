@@ -1,0 +1,98 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+
+const mockState = { user: null }
+const mockSignInWithPopup = vi.fn().mockResolvedValue(undefined)
+const mockSignOut = vi.fn().mockResolvedValue(undefined)
+const mockSavePost = vi.fn().mockResolvedValue('p1')
+const mockDeletePost = vi.fn().mockResolvedValue(undefined)
+const mockSaveNote = vi.fn().mockResolvedValue('n1')
+const mockDeleteNote = vi.fn().mockResolvedValue(undefined)
+const mockDeleteMessage = vi.fn().mockResolvedValue(undefined)
+
+vi.mock('../lib/firebase', () => ({
+  ADMIN_EMAIL: 'saarthakgupta08@gmail.com',
+  auth: {},
+  googleProvider: {},
+  isFirebaseConfigured: true,
+}))
+
+vi.mock('firebase/auth', () => ({
+  onAuthStateChanged: (_auth, cb) => {
+    cb(mockState.user)
+    return () => {}
+  },
+  signInWithPopup: (...a) => mockSignInWithPopup(...a),
+  signOut: (...a) => mockSignOut(...a),
+}))
+
+vi.mock('../lib/firebaseService', () => ({
+  fetchAllPostsAdmin: vi
+    .fn()
+    .mockResolvedValue([
+      { id: 'p1', slug: 's1', title: 'Existing Post', excerpt: 'E', body: '# Hi', published: true },
+    ]),
+  fetchContactMessages: vi
+    .fn()
+    .mockResolvedValue([{ id: 'm1', name: 'Alice', email: 'a@b.com', message: 'Hello' }]),
+  fetchNotes: vi
+    .fn()
+    .mockResolvedValue([{ id: 'n1', title: 'My Note', content: 'Secret', attachments: [] }]),
+  savePost: (...a) => mockSavePost(...a),
+  deletePost: (...a) => mockDeletePost(...a),
+  saveNote: (...a) => mockSaveNote(...a),
+  deleteNote: (...a) => mockDeleteNote(...a),
+  deleteContactMessage: (...a) => mockDeleteMessage(...a),
+}))
+
+import Admin from './Admin'
+
+describe('Admin CMS', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockState.user = null
+  })
+
+  it('prompts signed-out users to sign in with Google', () => {
+    render(<Admin />)
+    fireEvent.click(screen.getByRole('button', { name: /Sign in with Google/i }))
+    expect(mockSignInWithPopup).toHaveBeenCalled()
+  })
+
+  it('denies access to unauthorized users', () => {
+    mockState.user = { email: 'stranger@example.com' }
+    render(<Admin />)
+    expect(screen.getByRole('heading', { name: 'Access denied' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Sign out/i }))
+    expect(mockSignOut).toHaveBeenCalled()
+  })
+
+  it('allows admin to manage posts, preview markdown, notes, and messages', async () => {
+    mockState.user = { email: 'saarthakgupta08@gmail.com' }
+    render(<Admin />)
+    expect(await screen.findByText('Existing Post')).toBeInTheDocument()
+
+    // Markdown preview toggle
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    expect(screen.getByText('Nothing to preview yet.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+
+    // Edit & save post
+    fireEvent.click(screen.getByRole('button', { name: 'Edit post' }))
+    fireEvent.click(screen.getByRole('button', { name: /Update post/i }))
+    await waitFor(() => expect(mockSavePost).toHaveBeenCalled())
+
+    // Switch to Private Notes tab
+    fireEvent.click(screen.getByRole('button', { name: /Private Notes/i }))
+    expect(screen.getByText('My Note')).toBeInTheDocument()
+    fireEvent.change(screen.getByPlaceholderText('Note title'), { target: { value: 'New' } })
+    fireEvent.click(screen.getByRole('button', { name: /Save note/i }))
+    await waitFor(() => expect(mockSaveNote).toHaveBeenCalled())
+
+    // Switch to Messages tab
+    fireEvent.click(screen.getByRole('button', { name: /Messages/i }))
+    expect(screen.getByText('Alice')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete message' }))
+    await waitFor(() => expect(mockDeleteMessage).toHaveBeenCalledWith('m1'))
+  })
+})

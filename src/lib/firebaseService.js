@@ -90,6 +90,7 @@ export async function savePost(post, id = null) {
           .filter(Boolean),
     url: (post.url || '').trim(),
     excerpt: post.excerpt.trim(),
+    body: (post.body || '').trim(),
     highlights: Array.isArray(post.highlights)
       ? post.highlights
       : String(post.highlights || '')

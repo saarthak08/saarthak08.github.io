@@ -36,19 +36,19 @@ describe('Portfolio App', () => {
     expect(root.classList.contains('dark')).toBe(true)
   })
 
-  it('renders the experience page with Addepar and Hatio roles', () => {
+  it('renders the experience page with Addepar and Hatio roles', async () => {
     window.location.hash = '#/experience'
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Experience' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Experience' })).toBeInTheDocument()
     expect(screen.getByText('Addepar Inc.')).toBeInTheDocument()
     expect(document.title).toBe('Experience — Saarthak Gupta')
   })
 
-  it('renders the blog page and toggles bookmark locally', () => {
+  it('renders the blog page and toggles bookmark locally', async () => {
     window.location.hash = '#/blog'
     render(<App />)
     expect(
-      screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
+      await screen.findByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
     expect(document.title).toBe('Blog — Saarthak Gupta')
 
@@ -62,20 +62,20 @@ describe('Portfolio App', () => {
     expect(JSON.parse(localStorage.getItem('bookmarks'))).toEqual([])
   })
 
-  it('renders saved bookmarks on account page', () => {
+  it('renders saved bookmarks on account page', async () => {
     localStorage.setItem('bookmarks', JSON.stringify(['feature-flags-in-spring-boot-using-aop']))
     window.location.hash = '#/account'
     render(<App />)
-    expect(screen.getByRole('heading', { name: /Bookmarks & Account/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Bookmarks & Account/i })).toBeInTheDocument()
     expect(
       screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
   })
 
-  it('filters projects by category', () => {
+  it('filters projects by category', async () => {
     window.location.hash = '#/projects'
     render(<App />)
-    expect(screen.getByText('Q-slope Calculator')).toBeInTheDocument()
+    expect(await screen.findByText('Q-slope Calculator')).toBeInTheDocument()
     expect(screen.getByText('Decentralized eVoting dApp')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Blockchain' }))
@@ -83,17 +83,19 @@ describe('Portfolio App', () => {
     expect(screen.queryByText('Q-slope Calculator')).not.toBeInTheDocument()
   })
 
-  it('renders the publications page with the 2025 paper', () => {
+  it('renders the publications page with the 2025 paper', async () => {
     window.location.hash = '#/publications'
     render(<App />)
     expect(
-      screen.getByText(/A multi-platform tool for modified Q-slope assessment/i),
+      await screen.findByText(/A multi-platform tool for modified Q-slope assessment/i),
     ).toBeInTheDocument()
   })
 
-  it('renders a setup notice on admin when Firebase is not configured', () => {
+  it('renders a setup notice on admin when Firebase is not configured', async () => {
     window.location.hash = '#/admin'
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Firebase not configured' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Firebase not configured' }),
+    ).toBeInTheDocument()
   })
 })
