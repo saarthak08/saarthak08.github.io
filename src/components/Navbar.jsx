@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { Download, Menu, Moon, Sun, X } from 'lucide-react'
-import { profile } from '../data/profile'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', href: '#/' },
   { id: 'experience', label: 'Experience', href: '#/experience' },
   { id: 'projects', label: 'Projects', href: '#/projects' },
-  { id: 'blog', label: 'Blog', href: '#/blog' },
+  { id: 'blog', label: 'Writing', href: '#/blog' },
   { id: 'publications', label: 'Research', href: '#/publications' },
 ]
 
@@ -14,52 +13,44 @@ export default function Navbar({ route, theme, onToggleTheme }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-950/80 backdrop-blur-md">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 border-b border-rule bg-page/90 backdrop-blur-sm">
+      <div className="max-w-3xl mx-auto px-5 sm:px-6 h-15 flex items-center justify-between gap-4">
         <a
           href="#/"
-          className="font-mono text-sm font-semibold tracking-tight flex items-center gap-2 text-zinc-900 dark:text-zinc-100 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+          className="font-serif-display text-2xl leading-none text-ink hover:text-accent transition-colors"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold">
-            SG
-          </span>
-          <span className="hidden sm:inline">saarthak08</span>
+          Saarthak <span className="italic">Gupta</span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
-          {NAV_ITEMS.map((item) => {
-            const active = route === item.id
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60'
-                }`}
-              >
-                {item.label}
-              </a>
-            )
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <a
-            href={profile.resumeUrl}
-            download="Saarthak_Gupta_Resume.pdf"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Resume
-          </a>
+        <div className="flex items-center gap-5">
+          <nav className="hidden sm:flex items-center gap-5" aria-label="Main navigation">
+            {NAV_ITEMS.map((item) => {
+              const active = route === item.id
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`relative text-[13px] transition-colors py-1 ${
+                    active ? 'text-ink font-medium' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <span
+                      className="absolute left-0 right-0 -bottom-[17px] h-[1.5px]"
+                      style={{ backgroundColor: 'var(--accent)' }}
+                    />
+                  )}
+                </a>
+              )
+            })}
+          </nav>
 
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted hover:text-ink transition-colors cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -68,7 +59,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
-            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 cursor-pointer"
+            className="sm:hidden inline-flex h-8 w-8 items-center justify-center text-muted hover:text-ink cursor-pointer"
           >
             {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -76,7 +67,7 @@ export default function Navbar({ route, theme, onToggleTheme }) {
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-4 py-3 space-y-1">
+        <div className="sm:hidden border-t border-rule bg-page px-5 py-4 space-y-2">
           {NAV_ITEMS.map((item) => {
             const active = route === item.id
             return (
@@ -84,25 +75,14 @@ export default function Navbar({ route, theme, onToggleTheme }) {
                 key={item.id}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`block px-3 py-2 rounded-md text-sm font-medium ${
-                  active
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : 'text-zinc-600 dark:text-zinc-400'
+                className={`block py-1.5 text-sm ${
+                  active ? 'text-accent font-medium' : 'text-muted hover:text-ink'
                 }`}
               >
                 {item.label}
               </a>
             )
           })}
-          <a
-            href={profile.resumeUrl}
-            download="Saarthak_Gupta_Resume.pdf"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-emerald-600 dark:text-emerald-400"
-          >
-            <Download className="w-4 h-4" />
-            Download Resume (PDF)
-          </a>
         </div>
       )}
     </header>
