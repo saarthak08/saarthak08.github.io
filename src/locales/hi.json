@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "home": "होम",
+    "experience": "अनुभव",
+    "projects": "प्रोजेक्ट्स",
+    "blog": "ब्लॉग",
+    "publications": "शोध",
+    "resume": "रिज्यूमे",
+    "downloadResume": "रिज्यूमे डाउनलोड करें (PDF)",
+    "bookmarksAndAccount": "बुकमार्क और अकाउंट",
+    "skipToContent": "मुख्य सामग्री पर जाएं",
+    "switchToLight": "लाइट मोड चालू करें",
+    "switchToDark": "डार्क मोड चालू करें",
+    "toggleMenu": "मेनू खोलें या बंद करें",
+    "switchLanguage": "भाषा बदलें"
+  },
+  "home": {
+    "bioExtraPrefix": "बैकएंड काम के अलावा, मैंने कई ऐप्स बनाए हैं जैसे",
+    "bioExtraMiddle": "(Flutter और Android के लिए प्रकाशित रिसर्च टूल) और",
+    "bioExtraSuffix": "(Google Play पर 15,000+ डाउनलोड्स)।",
+    "viewProjects": "प्रोजेक्ट्स देखें",
+    "readBlog": "ब्लॉग पढ़ें",
+    "resumePdf": "रिज्यूमे (PDF)",
+    "selectedWork": "प्रमुख कार्य",
+    "featuredProjects": "विशेष प्रोजेक्ट्स",
+    "allProjects": "सभी प्रोजेक्ट्स →",
+    "experience": "अनुभव",
+    "fullTimeline": "पूरा विवरण →",
+    "coreStack": "मुख्य तकनीकें",
+    "latestArticle": "ताज़ा लेख",
+    "readArticle": "लेख पढ़ें →",
+    "publishedResearch": "प्रकाशित शोध · 2025",
+    "viewPaper": "पेपर और पुरस्कार देखें →"
+  },
+  "experience": {
+    "eyebrow": "करियर",
+    "title": "अनुभव",
+    "subtitle": "फिनटेक और पेमेंट्स के क्षेत्र में डिस्ट्रीब्यूटेड बैकएंड सिस्टम और फुल-स्टैक प्रोडक्ट्स बनाने का 5+ वर्षों का अनुभव।",
+    "internships": "इंटर्नशिप",
+    "education": "शिक्षा",
+    "honors": "सम्मान और प्रमाणपत्र"
+  },
+  "projects": {
+    "eyebrow": "ओपन सोर्स और ऐप्स",
+    "title": "प्रोजेक्ट्स",
+    "subtitle": "प्रकाशित ऐप्स, रिसर्च टूल्स और ओपन-सोर्स बैकएंड व फुल-स्टैक प्रोजेक्ट्स।",
+    "browseGithub": "GitHub पर सभी देखें",
+    "categories": {
+      "All": "सभी",
+      "Mobile & Research": "मोबाइल और शोध",
+      "Full-Stack": "फुल-स्टैक",
+      "Backend": "बैकएंड",
+      "Blockchain": "ब्लॉकचेन"
+    }
+  },
+  "blog": {
+    "eyebrow": "ब्लॉग",
+    "title": "ब्लॉग",
+    "subtitle": "बैकएंड आर्किटेक्चर, Spring Boot, डिस्ट्रीब्यूटेड सिस्टम और इंजीनियरिंग अनुभवों पर नोट्स।",
+    "devtoProfile": "DEV.to प्रोफ़ाइल",
+    "readFull": "पूरा लेख पढ़ें:",
+    "comments": "टिप्पणियाँ",
+    "signInToComment": "चर्चा में शामिल होने के लिए साइन इन करें।",
+    "goToAccount": "लॉग इन / साइन अप",
+    "commentPlaceholder": "कोई टिप्पणी या सवाल लिखें...",
+    "postComment": "टिप्पणी पोस्ट करें",
+    "noComments": "अभी कोई टिप्पणी नहीं है — पहली चर्चा शुरू करें।"
+  },
+  "publications": {
+    "eyebrow": "शोध और सम्मान",
+    "title": "प्रकाशन और पुरस्कार",
+    "googleScholar": "Google Scholar",
+    "openWebApp": "वेब ऐप खोलें ↗",
+    "googlePlay": "Google Play",
+    "sourceCode": "सोर्स कोड",
+    "honorsTitle": "सम्मान, पुरस्कार और प्रमाणपत्र"
+  },
+  "contact": {
+    "eyebrow": "संपर्क",
+    "title": "संपर्क करें",
+    "subtitle": "बैकएंड इंजीनियरिंग, डिस्ट्रीब्यूटेड सिस्टम या किसी दिलचस्प सहयोग के बारे में बात करने के लिए हमेशा तैयार।",
+    "emailMe": "ईमेल करें",
+    "copyEmail": "ईमेल कॉपी करें",
+    "copied": "कॉपी हो गया",
+    "name": "नाम",
+    "namePlaceholder": "आपका नाम",
+    "email": "ईमेल",
+    "emailPlaceholder": "you@example.com",
+    "message": "संदेश",
+    "messagePlaceholder": "आप किस बारे में बात करना चाहते हैं?",
+    "send": "संदेश भेजें",
+    "sending": "भेजा जा रहा है...",
+    "sent": "संदेश भेजा गया — संपर्क करने के लिए धन्यवाद!"
+  },
+  "errorBoundary": {
+    "title": "कुछ गलत हो गया",
+    "subtitle": "इस पेज को लोड करते समय एक अनपेक्षित त्रुटि हुई।",
+    "reload": "पेज फिर से लोड करें"
+  }
+}

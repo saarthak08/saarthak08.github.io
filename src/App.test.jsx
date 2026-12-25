@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import i18n from './i18n'
 import App from './App'
 
 describe('Portfolio App', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     window.location.hash = '#/'
     localStorage.clear()
+    await i18n.changeLanguage('en')
   })
 
   it('renders the home hero with name and role', () => {
@@ -42,13 +44,32 @@ describe('Portfolio App', () => {
     expect(document.title).toBe('Experience — Saarthak Gupta')
   })
 
-  it('renders the blog page with the DEV.to article', () => {
+  it('renders the blog page and toggles bookmark locally', () => {
     window.location.hash = '#/blog'
     render(<App />)
     expect(
       screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
     expect(document.title).toBe('Blog — Saarthak Gupta')
+
+    const bmBtn = screen.getByRole('button', { name: /Bookmark Feature Flags/i })
+    fireEvent.click(bmBtn)
+    expect(JSON.parse(localStorage.getItem('bookmarks'))).toContain(
+      'feature-flags-in-spring-boot-using-aop',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Remove bookmark for Feature Flags/i }))
+    expect(JSON.parse(localStorage.getItem('bookmarks'))).toEqual([])
+  })
+
+  it('renders saved bookmarks on account page', () => {
+    localStorage.setItem('bookmarks', JSON.stringify(['feature-flags-in-spring-boot-using-aop']))
+    window.location.hash = '#/account'
+    render(<App />)
+    expect(screen.getByRole('heading', { name: /Bookmarks & Account/i })).toBeInTheDocument()
+    expect(
+      screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
+    ).toBeInTheDocument()
   })
 
   it('filters projects by category', () => {

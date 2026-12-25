@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import ContactSection from '../components/ContactSection'
 import ProjectCard from '../components/ProjectCard'
@@ -5,6 +6,7 @@ import { profile } from '../data/profile'
 import { posts } from '../data/posts'
 
 export default function Home() {
+  const { t } = useTranslation()
   const featuredProjects = profile.projects.filter((p) => p.featured).slice(0, 6)
   const latestPost = posts[0]
   const paper = profile.publications[0]
@@ -29,7 +31,7 @@ export default function Home() {
           </p>
 
           <p className="mt-3 text-base leading-relaxed text-muted max-w-2xl">
-            Beyond backend work, I build and ship apps like{' '}
+            {t('home.bioExtraPrefix')}{' '}
             <a
               href={qSlope?.demo || qSlope?.github}
               target="_blank"
@@ -38,7 +40,7 @@ export default function Home() {
             >
               Q-slope Calculator
             </a>{' '}
-            (published research tool for Flutter &amp; Android) and{' '}
+            {t('home.bioExtraMiddle')}{' '}
             <a
               href={moviesIndex?.playStore || moviesIndex?.github}
               target="_blank"
@@ -47,7 +49,7 @@ export default function Home() {
             >
               Movies Index
             </a>{' '}
-            (15,000+ downloads on Google Play).
+            {t('home.bioExtraSuffix')}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -55,21 +57,21 @@ export default function Home() {
               href="#/projects"
               className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold"
             >
-              View Projects
+              {t('home.viewProjects')}
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
               href="#/blog"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface transition-colors"
             >
-              Read Blog
+              {t('home.readBlog')}
             </a>
             <a
               href={profile.resumeUrl}
               download="Saarthak_Gupta_Resume.pdf"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-ink transition-colors"
             >
-              Resume (PDF)
+              {t('home.resumePdf')}
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
@@ -138,14 +140,14 @@ export default function Home() {
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.12em] text-subtle mb-1">
-              Selected Work
+              {t('home.selectedWork')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
-              Featured Projects
+              {t('home.featuredProjects')}
             </h2>
           </div>
           <a href="#/projects" className="text-sm font-medium text-accent hover:underline shrink-0">
-            All projects →
+            {t('home.allProjects')}
           </a>
         </div>
 
@@ -160,9 +162,9 @@ export default function Home() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 border-t border-rule pt-14">
         <div className="lg:col-span-7">
           <div className="flex items-baseline justify-between mb-5">
-            <h2 className="font-display text-2xl font-bold text-ink">Experience</h2>
+            <h2 className="font-display text-2xl font-bold text-ink">{t('home.experience')}</h2>
             <a href="#/experience" className="text-sm font-medium text-accent hover:underline">
-              Full timeline →
+              {t('home.fullTimeline')}
             </a>
           </div>
           <div className="divide-y divide-[var(--rule)] border-y border-rule">
@@ -182,7 +184,7 @@ export default function Home() {
         </div>
 
         <div className="lg:col-span-5">
-          <h2 className="font-display text-2xl font-bold text-ink mb-5">Core Stack</h2>
+          <h2 className="font-display text-2xl font-bold text-ink mb-5">{t('home.coreStack')}</h2>
           <div className="space-y-4">
             {profile.skillGroups.map((group) => (
               <div key={group.title}>
@@ -204,14 +206,14 @@ export default function Home() {
         >
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent mb-2">
-              Latest Article
+              {t('home.latestArticle')}
             </p>
             <h3 className="font-display text-xl font-semibold text-ink group-hover:text-accent transition-colors">
               {latestPost.title}
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-muted">{latestPost.excerpt}</p>
           </div>
-          <span className="mt-5 text-sm font-medium text-accent">Read article →</span>
+          <span className="mt-5 text-sm font-medium text-accent">{t('home.readArticle')}</span>
         </a>
 
         <a
@@ -220,7 +222,7 @@ export default function Home() {
         >
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent mb-2">
-              Published Research · 2025
+              {t('home.publishedResearch')}
             </p>
             <h3 className="font-display text-xl font-semibold text-ink group-hover:text-accent transition-colors">
               {paper.title}
@@ -229,7 +231,7 @@ export default function Home() {
               {paper.venue} · {paper.citation}
             </p>
           </div>
-          <span className="mt-5 text-sm font-medium text-accent">View paper &amp; awards →</span>
+          <span className="mt-5 text-sm font-medium text-accent">{t('home.viewPaper')}</span>
         </a>
       </section>
 
