@@ -6,6 +6,8 @@ const mockSignIn = vi.fn().mockResolvedValue(undefined)
 const mockSignUp = vi.fn().mockResolvedValue(undefined)
 const mockGoogle = vi.fn().mockResolvedValue(undefined)
 const mockSignOut = vi.fn().mockResolvedValue(undefined)
+const mockSendVerification = vi.fn().mockResolvedValue(undefined)
+const mockUpdateProfile = vi.fn().mockResolvedValue(undefined)
 
 vi.mock('../lib/firebase', () => ({
   ADMIN_EMAIL: 'saarthakgupta08@gmail.com',
@@ -24,6 +26,8 @@ vi.mock('firebase/auth', () => ({
   createUserWithEmailAndPassword: (...a) => mockSignUp(...a),
   signInWithPopup: (...a) => mockGoogle(...a),
   signOut: (...a) => mockSignOut(...a),
+  sendEmailVerification: (...a) => mockSendVerification(...a),
+  updateProfile: (...a) => mockUpdateProfile(...a),
 }))
 
 vi.mock('../lib/firebaseService', () => ({
@@ -47,11 +51,17 @@ describe('Account page', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Log in' })[1])
     await waitFor(() => expect(mockSignIn).toHaveBeenCalled())
 
+    mockSignUp.mockResolvedValueOnce({ user: { uid: 'u2', email: 'u2@test.com' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign up' }))
+    fireEvent.change(screen.getByPlaceholderText(/Display name/i), { target: { value: 'Alex' } })
     fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'u2@test.com' } })
     fireEvent.change(screen.getByPlaceholderText(/Password/i), { target: { value: 'secret12' } })
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
-    await waitFor(() => expect(mockSignUp).toHaveBeenCalled())
+    await waitFor(() => {
+      expect(mockSignUp).toHaveBeenCalled()
+      expect(mockUpdateProfile).toHaveBeenCalled()
+      expect(mockSendVerification).toHaveBeenCalled()
+    })
 
     fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }))
     await waitFor(() => expect(mockGoogle).toHaveBeenCalled())

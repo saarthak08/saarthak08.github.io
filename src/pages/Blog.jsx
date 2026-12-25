@@ -32,6 +32,8 @@ export default function Blog() {
   const [stats, setStats] = useState({})
   const [commentsBySlug, setCommentsBySlug] = useState({})
   const [commentDrafts, setCommentDrafts] = useState({})
+  const [replyingTo, setReplyingTo] = useState(null)
+  const [replyDraft, setReplyDraft] = useState('')
   const [user, setUser] = useState(null)
   const [expandedSlug, setExpandedSlug] = useState(null)
   const [likedSlugs, setLikedSlugs] = useState(() => getStoredList('likedPosts'))
@@ -168,6 +170,24 @@ export default function Blog() {
     setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
   }
 
+  const handleAddReply = async (e, slug, parentId) => {
+    e.preventDefault()
+    const text = replyDraft.trim()
+    if (!user || !text) return
+    await addComment({
+      slug,
+      uid: user.uid,
+      authorName: user.displayName || user.email?.split('@')[0] || 'Reader',
+      text,
+      parentId,
+    })
+    setReplyDraft('')
+    setReplyingTo(null)
+    const updated = await fetchComments(slug)
+    setCommentsBySlug((prev) => ({ ...prev, [slug]: updated }))
+    trackEvent('add_reply', { slug })
+  }
+
   return (
     <div className="pt-14 sm:pt-20 space-y-12">
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -200,7 +220,7 @@ export default function Blog() {
           return (
             <article
               key={post.slug}
-              className="rounded-xl border border-rule bg-surface/60 p-7 sm:p-9"
+              className="rounded-xl border border-rule bg-surface/60 p-5 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="font-mono text-xs text-subtle">
@@ -327,37 +347,125 @@ export default function Blog() {
                   {postComments.length === 0 ? (
                     <p className="text-xs text-subtle">{t('blog.noComments')}</p>
                   ) : (
-                    <div className="space-y-2.5">
-                      {postComments.map((c) => {
-                        const canDelete = user && (user.uid === c.uid || user.email === ADMIN_EMAIL)
-                        return (
-                          <div
-                            key={c.id}
-                            className="rounded-lg border border-rule bg-page p-3 flex items-start justify-between gap-3"
-                          >
-                            <div>
-                              <span className="text-xs font-semibold text-ink">{c.authorName}</span>
-                              <p className="text-sm text-muted mt-0.5 whitespace-pre-wrap">
-                                {c.text}
-                              </p>
+                    <div className="space-y-3">
+                      {postComments
+                        .filter((c) => !c.parentId)
+                        .map((c) => {
+                          const canDelete =
+                            user && (user.uid === c.uid || user.email === ADMIN_EMAIL)
+                          const replies = postComments.filter((r) => r.parentId === c.id)
+
+                          return (
+                            <div key={c.id} className="space-y-2">
+                              <div className="rounded-lg border border-rule bg-page p-3 space-y-2">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div>
+                                    <span className="text-xs font-semibold text-ink">
+                                      {c.authorName}
+                                    </span>
+                                    <p className="text-sm text-muted mt-0.5 whitespace-pre-wrap">
+                                      {c.text}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0">
+                                    {user && user.emailVerified && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setReplyingTo(replyingTo === c.id ? null : c.id)
+                                          setReplyDraft('')
+                                        }}
+                                        className="text-xs text-subtle hover:text-accent cursor-pointer"
+                                      >
+                                        {t('blog.reply')}
+                                      </button>
+                                    )}
+                                    {canDelete && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteComment(post.slug, c.id)}
+                                        aria-label={t('blog.deleteComment')}
+                                        className="p-1 text-subtle hover:text-red-500 cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {replyingTo === c.id && (
+                                  <form
+                                    onSubmit={(e) => handleAddReply(e, post.slug, c.id)}
+                                    className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-rule"
+                                  >
+                                    <input
+                                      type="text"
+                                      required
+                                      maxLength={1000}
+                                      placeholder={t('blog.replyPlaceholder')}
+                                      value={replyDraft}
+                                      onChange={(e) => setReplyDraft(e.target.value)}
+                                      className="flex-1 rounded-lg border border-rule bg-surface px-3 py-1.5 text-sm text-ink"
+                                    />
+                                    <div className="flex gap-2">
+                                      <button
+                                        type="submit"
+                                        className="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                                      >
+                                        {t('blog.sendReply')}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setReplyingTo(null)}
+                                        className="px-3 py-1.5 rounded-lg text-xs border border-rule text-muted hover:text-ink cursor-pointer"
+                                      >
+                                        {t('blog.cancel')}
+                                      </button>
+                                    </div>
+                                  </form>
+                                )}
+                              </div>
+
+                              {replies.length > 0 && (
+                                <div className="ml-5 sm:ml-8 pl-3 border-l-2 border-rule space-y-2">
+                                  {replies.map((r) => {
+                                    const canDeleteReply =
+                                      user && (user.uid === r.uid || user.email === ADMIN_EMAIL)
+                                    return (
+                                      <div
+                                        key={r.id}
+                                        className="rounded-lg border border-rule bg-page/70 p-3 flex items-start justify-between gap-3"
+                                      >
+                                        <div>
+                                          <span className="text-xs font-semibold text-ink">
+                                            {r.authorName}
+                                          </span>
+                                          <p className="text-sm text-muted mt-0.5 whitespace-pre-wrap">
+                                            {r.text}
+                                          </p>
+                                        </div>
+                                        {canDeleteReply && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleDeleteComment(post.slug, r.id)}
+                                            aria-label={t('blog.deleteComment')}
+                                            className="p-1 text-subtle hover:text-red-500 cursor-pointer shrink-0"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    )
+                                  })}
+                                </div>
+                              )}
                             </div>
-                            {canDelete && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteComment(post.slug, c.id)}
-                                aria-label={t('blog.deleteComment')}
-                                className="p-1 text-subtle hover:text-red-500 cursor-pointer shrink-0"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                        )
-                      })}
+                          )
+                        })}
                     </div>
                   )}
 
-                  {user ? (
+                  {user && user.emailVerified ? (
                     <form
                       onSubmit={(e) => handleAddComment(e, post.slug)}
                       className="flex flex-col sm:flex-row gap-2"
@@ -380,6 +488,13 @@ export default function Blog() {
                         {t('blog.postComment')}
                       </button>
                     </form>
+                  ) : user ? (
+                    <p className="text-xs text-muted">
+                      Please verify your email to comment.{' '}
+                      <a href="#/account" className="link-underline text-accent font-medium">
+                        {t('nav.account')}
+                      </a>
+                    </p>
                   ) : (
                     <p className="text-xs text-muted">
                       {t('blog.signInToComment')}{' '}

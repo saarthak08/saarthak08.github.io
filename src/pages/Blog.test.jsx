@@ -61,7 +61,12 @@ describe('Blog with Firebase mocked', () => {
     vi.clearAllMocks()
     localStorage.clear()
     sessionStorage.clear()
-    mockState.user = { uid: 'u1', email: 'alice@test.com', displayName: 'Alice' }
+    mockState.user = {
+      uid: 'u1',
+      email: 'alice@test.com',
+      displayName: 'Alice',
+      emailVerified: true,
+    }
   })
 
   it('merges remote posts, expands markdown body, likes, and posts/deletes comments', async () => {
@@ -70,7 +75,7 @@ describe('Blog with Firebase mocked', () => {
     expect(screen.getAllByText('42').length).toBeGreaterThan(0)
 
     // Expand inline Markdown reader
-    fireEvent.click(screen.getByRole('button', { name: /Read article here/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Read more/i }))
     expect(screen.getByText('markdown')).toBeInTheDocument()
 
     // Like post

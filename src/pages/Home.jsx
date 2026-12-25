@@ -16,9 +16,9 @@ export default function Home() {
   const qSlope = profile.projects.find((p) => p.name === 'q-slope-calculator')
 
   return (
-    <div className="pt-14 sm:pt-20 space-y-20">
+    <div className="pt-10 sm:pt-20 space-y-14 sm:space-y-20">
       {/* Hero */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div className="lg:col-span-8">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-4">
             {profile.role} @ {profile.company} · {profile.location}
@@ -54,24 +54,24 @@ export default function Home() {
             {t('home.bioExtraSuffix')}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
             <a
               href="#/projects"
-              className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold"
+              className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold"
             >
               {t('home.viewProjects')}
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
               href="#/blog"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-surface transition-colors"
             >
               {t('home.readBlog')}
             </a>
             <a
               href={resumeUrl}
               download="Saarthak_Gupta_Resume.pdf"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-ink transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-ink transition-colors"
             >
               {t('home.resumePdf')}
               <ArrowUpRight className="w-4 h-4" />
