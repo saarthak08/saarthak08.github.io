@@ -33,8 +33,7 @@ export default function Publications() {
                 href={pub.scholarUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white hover:opacity-90 transition-opacity"
-                style={{ backgroundColor: '#2563eb' }}
+                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
               >
                 Google Scholar
                 <ArrowUpRight className="w-4 h-4" />

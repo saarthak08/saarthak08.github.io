@@ -12,6 +12,7 @@ describe('Portfolio App', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Saarthak Gupta' })).toBeInTheDocument()
     expect(screen.getByText(/Software Engineer II @ Addepar/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Get in touch' })).toBeInTheDocument()
     expect(document.title).toBe('Saarthak Gupta — Software Engineer')
   })
 
@@ -47,7 +48,7 @@ describe('Portfolio App', () => {
     expect(
       screen.getByText(/Feature Flags in Spring Boot using Aspect-Oriented Programming/i),
     ).toBeInTheDocument()
-    expect(document.title).toBe('Writing — Saarthak Gupta')
+    expect(document.title).toBe('Blog — Saarthak Gupta')
   })
 
   it('filters projects by category', () => {
