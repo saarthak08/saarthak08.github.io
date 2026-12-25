@@ -224,3 +224,34 @@ export async function saveUserBookmarks(uid, items) {
     { merge: true },
   )
 }
+
+// ---------- Blog Comments ----------
+
+export async function fetchComments(slug) {
+  if (!isFirebaseConfigured || !db) return []
+  const q = query(
+    collection(db, 'comments'),
+    where('slug', '==', slug),
+    orderBy('createdAt', 'asc'),
+  )
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+}
+
+export async function addComment({ slug, uid, authorName, authorEmail, text }) {
+  const firestore = requireDb()
+  const refDoc = await addDoc(collection(firestore, 'comments'), {
+    slug,
+    uid,
+    authorName: authorName || authorEmail.split('@')[0],
+    authorEmail,
+    text: text.trim(),
+    createdAt: serverTimestamp(),
+  })
+  return refDoc.id
+}
+
+export async function deleteComment(id) {
+  const firestore = requireDb()
+  await deleteDoc(doc(firestore, 'comments', id))
+}

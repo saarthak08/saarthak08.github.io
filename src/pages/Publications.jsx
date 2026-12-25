@@ -1,15 +1,18 @@
+import { useTranslation } from 'react-i18next'
 import { ArrowUpRight, Smartphone } from 'lucide-react'
 import { profile } from '../data/profile'
 
 export default function Publications() {
+  const { t } = useTranslation()
+
   return (
     <div className="pt-14 sm:pt-20 space-y-16">
       <header>
         <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-2">
-          Research &amp; Recognition
+          {t('publications.eyebrow')}
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink">
-          Publications &amp; Awards
+          {t('publications.title')}
         </h1>
       </header>
 
@@ -35,7 +38,7 @@ export default function Publications() {
                 rel="noreferrer"
                 className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
               >
-                Google Scholar
+                {t('publications.googleScholar')}
                 <ArrowUpRight className="w-4 h-4" />
               </a>
               <a
@@ -44,7 +47,7 @@ export default function Publications() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page transition-colors"
               >
-                Open Web App ↗
+                {t('publications.openWebApp')}
               </a>
               {pub.playStoreUrl && (
                 <a
@@ -54,7 +57,7 @@ export default function Publications() {
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-ink hover:bg-page transition-colors"
                 >
                   <Smartphone className="w-4 h-4 text-accent" />
-                  Google Play
+                  {t('publications.googlePlay')}
                 </a>
               )}
               <a
@@ -63,7 +66,7 @@ export default function Publications() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-rule text-muted hover:text-ink hover:bg-page transition-colors"
               >
-                Source code
+                {t('publications.sourceCode')}
               </a>
             </div>
           </article>
@@ -72,7 +75,7 @@ export default function Publications() {
 
       <section>
         <h2 className="font-display text-2xl font-bold text-ink mb-6">
-          Honors, Awards &amp; Certifications
+          {t('publications.honorsTitle')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {profile.awards.map((award) => (

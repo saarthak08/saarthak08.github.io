@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "home": "Home",
+    "experience": "Experience",
+    "projects": "Projects",
+    "blog": "Blog",
+    "publications": "Research",
+    "resume": "Resume",
+    "downloadResume": "Download Resume (PDF)",
+    "bookmarksAndAccount": "Bookmarks and account",
+    "skipToContent": "Skip to content",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode",
+    "toggleMenu": "Toggle menu",
+    "switchLanguage": "Switch language"
+  },
+  "home": {
+    "bioExtraPrefix": "Beyond backend work, I build and ship apps like",
+    "bioExtraMiddle": "(published research tool for Flutter & Android) and",
+    "bioExtraSuffix": "(15,000+ downloads on Google Play).",
+    "viewProjects": "View Projects",
+    "readBlog": "Read Blog",
+    "resumePdf": "Resume (PDF)",
+    "selectedWork": "Selected Work",
+    "featuredProjects": "Featured Projects",
+    "allProjects": "All projects →",
+    "experience": "Experience",
+    "fullTimeline": "Full timeline →",
+    "coreStack": "Core Stack",
+    "latestArticle": "Latest Article",
+    "readArticle": "Read article →",
+    "publishedResearch": "Published Research · 2025",
+    "viewPaper": "View paper & awards →"
+  },
+  "experience": {
+    "eyebrow": "Career",
+    "title": "Experience",
+    "subtitle": "5+ years building distributed backend systems, fintech infrastructure, and full-stack products across wealth tech and payments.",
+    "internships": "Internships",
+    "education": "Education",
+    "honors": "Honors & Certifications"
+  },
+  "projects": {
+    "eyebrow": "Open Source & Apps",
+    "title": "Projects",
+    "subtitle": "Published apps, research tools, and open-source backend and full-stack projects.",
+    "browseGithub": "Browse all on GitHub",
+    "categories": {
+      "All": "All",
+      "Mobile & Research": "Mobile & Research",
+      "Full-Stack": "Full-Stack",
+      "Backend": "Backend",
+      "Blockchain": "Blockchain"
+    }
+  },
+  "blog": {
+    "eyebrow": "Blog",
+    "title": "Blog",
+    "subtitle": "Notes on backend architecture, Spring Boot, distributed systems, and engineering lessons learned along the way.",
+    "devtoProfile": "DEV.to profile",
+    "readFull": "Read full article on",
+    "comments": "Comments",
+    "signInToComment": "Sign in to join the discussion.",
+    "goToAccount": "Log in / Sign up",
+    "commentPlaceholder": "Write a comment or question...",
+    "postComment": "Post comment",
+    "noComments": "No comments yet — be the first to start a discussion."
+  },
+  "publications": {
+    "eyebrow": "Research & Recognition",
+    "title": "Publications & Awards",
+    "googleScholar": "Google Scholar",
+    "openWebApp": "Open Web App ↗",
+    "googlePlay": "Google Play",
+    "sourceCode": "Source code",
+    "honorsTitle": "Honors, Awards & Certifications"
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Get in touch",
+    "subtitle": "Always happy to chat about backend engineering, distributed systems, or interesting collaborations.",
+    "emailMe": "Email me",
+    "copyEmail": "Copy email",
+    "copied": "Copied",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "message": "Message",
+    "messagePlaceholder": "What would you like to talk about?",
+    "send": "Send message",
+    "sending": "Sending...",
+    "sent": "Message sent — thanks for reaching out!"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "subtitle": "An unexpected error occurred while rendering this page.",
+    "reload": "Reload page"
+  }
+}
