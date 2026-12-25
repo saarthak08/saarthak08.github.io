@@ -28,12 +28,17 @@ export default function ContactSection() {
     setErrorMsg('')
     try {
       await submitContactMessage(form)
-      const emailEndpoint = import.meta.env.VITE_CONTACT_EMAIL_ENDPOINT
-      if (emailEndpoint) {
-        await fetch(emailEndpoint, {
+      const web3FormsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY
+      if (web3FormsKey) {
+        await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(form),
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            name: form.name.trim(),
+            email: form.email.trim(),
+            message: form.message.trim(),
+          }),
         }).catch(() => {})
       }
       setStatus('sent')
