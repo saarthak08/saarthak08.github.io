@@ -1,5 +1,5 @@
 export type RouteId =
-  'home' | 'experience' | 'projects' | 'posts' | 'publications' | 'admin' | 'account'
+  'home' | 'experience' | 'projects' | 'posts' | 'publications' | 'guestbook' | 'admin' | 'account'
 
 export type ThemeMode = 'dark' | 'light'
 
@@ -83,4 +83,21 @@ export interface PostFormData {
 export interface NoteFormData {
   title: string
   content: string
+}
+
+export interface GuestbookEntry {
+  id: string
+  uid: string
+  authorName: string
+  message: string
+  createdAt?: unknown
+}
+
+export interface AnalyticsSummary {
+  totalViews: number
+  totalLikes: number
+  totalComments: number
+  totalGuestbook: number
+  topPosts: Array<{ slug: string; views: number; likes: number }>
+  recentComments: PostComment[]
 }

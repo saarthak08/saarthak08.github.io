@@ -6,6 +6,7 @@ const VALID_ROUTES: RouteId[] = [
   'projects',
   'posts',
   'publications',
+  'guestbook',
   'admin',
   'account',
 ]

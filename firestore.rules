@@ -77,5 +77,24 @@ service cloud.firestore {
         && (resource.data.uid == request.auth.uid || isAdmin());
       allow update: if false;
     }
+
+    // Public guestbook / endorsements: public read (no PII/emails), verified signed-in create, author or admin delete
+    match /guestbook/{entryId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['uid', 'authorName', 'message', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() >= 1
+        && request.resource.data.authorName.size() <= 100
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.createdAt == request.time;
+      allow delete: if request.auth != null
+        && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if false;
+    }
   }
 }

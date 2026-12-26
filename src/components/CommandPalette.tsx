@@ -97,6 +97,14 @@ export default function CommandPalette({
         action: () => navigate('/publications'),
       },
       {
+        id: 'nav-guestbook',
+        group: 'Pages',
+        label: t('nav.guestbook'),
+        keywords: 'guestbook endorsements shoutout notes community',
+        icon: FileText,
+        action: () => navigate('/guestbook'),
+      },
+      {
         id: 'nav-account',
         group: 'Pages',
         label: t('nav.account'),

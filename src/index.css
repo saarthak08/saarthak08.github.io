@@ -122,3 +122,70 @@
   color: var(--accent);
   text-decoration-color: var(--accent);
 }
+
+.hero-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 50%, transparent 100%);
+}
+
+/* Print-friendly Profile / CV view (Cmd+P) */
+@media print {
+  @page {
+    margin: 0.6in;
+  }
+
+  :root,
+  .dark {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --ink: #111827;
+    --muted: #374151;
+    --subtle: #4b5563;
+    --rule: #d1d5db;
+    --accent: #1d4ed8;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  header,
+  footer,
+  #contact,
+  [role='dialog'],
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  main > div {
+    padding-top: 0 !important;
+    gap: 1.25rem !important;
+  }
+
+  section,
+  article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #d1d5db !important;
+    background: #ffffff !important;
+  }
+
+  a[href^='http']::after {
+    content: none;
+  }
+}

@@ -13,7 +13,7 @@ describe('Portfolio App', () => {
   it('renders the home hero with name and role', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Saarthak Gupta' })).toBeInTheDocument()
-    expect(screen.getByText(/Software Engineer II @ Addepar/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Software Engineer II @ Addepar/i).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByRole('heading', { name: 'Get in touch' })).toBeInTheDocument()
     expect(document.title).toBe('Saarthak Gupta — Software Engineer')
   })

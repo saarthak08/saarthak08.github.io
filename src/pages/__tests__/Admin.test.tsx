@@ -36,6 +36,14 @@ vi.mock('../../lib/firebaseService', () => ({
     .fn()
     .mockResolvedValue([{ id: 'm1', name: 'Alice', email: 'a@b.com', message: 'Hello' }]),
   fetchNotes: vi.fn().mockResolvedValue([{ id: 'n1', title: 'My Note', content: 'Secret' }]),
+  fetchAnalyticsSummary: vi.fn().mockResolvedValue({
+    totalViews: 120,
+    totalLikes: 15,
+    totalComments: 4,
+    totalGuestbook: 3,
+    topPosts: [{ slug: 's1', views: 120, likes: 15 }],
+    recentComments: [{ id: 'c1', slug: 's1', uid: 'u1', authorName: 'Bob', text: 'Nice!' }],
+  }),
   savePost: (...a: unknown[]) => mockSavePost(...a),
   deletePost: (...a: unknown[]) => mockDeletePost(...a),
   saveNote: (...a: unknown[]) => mockSaveNote(...a),
@@ -99,6 +107,12 @@ describe('Admin CMS', () => {
     await waitFor(() => expect(mockSaveNote).toHaveBeenCalled())
     fireEvent.click(screen.getByRole('button', { name: 'Delete note' }))
     await waitFor(() => expect(mockDeleteNote).toHaveBeenCalled())
+
+    // Switch to Analytics tab
+    fireEvent.click(screen.getByRole('button', { name: 'Analytics' }))
+    expect(screen.getByText('120')).toBeInTheDocument()
+    expect(screen.getByText('Top Posts')).toBeInTheDocument()
+    expect(screen.getByText('Bob')).toBeInTheDocument()
 
     // Switch to Messages tab
     fireEvent.click(screen.getByRole('button', { name: /Messages/i }))
