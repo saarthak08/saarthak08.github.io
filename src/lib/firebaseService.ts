@@ -15,10 +15,12 @@ import {
   type Firestore,
 } from 'firebase/firestore'
 import type {
-  PostComment,
+  AnalyticsSummary,
   ContactMessage,
+  GuestbookEntry,
   NoteFormData,
   Post,
+  PostComment,
   PostFormData,
   PostStats,
   PrivateNote,
@@ -243,4 +245,76 @@ export async function addComment({
 export async function deleteComment(id: string) {
   const firestore = requireDb()
   await deleteDoc(doc(firestore, 'comments', id))
+}
+
+// ---------- Guestbook ----------
+
+export async function fetchGuestbookEntries(): Promise<GuestbookEntry[]> {
+  if (!isFirebaseConfigured || !db) return []
+  const q = query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'))
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<GuestbookEntry, 'id'>) }))
+}
+
+export async function addGuestbookEntry({
+  uid,
+  authorName,
+  message,
+}: {
+  uid: string
+  authorName: string
+  message: string
+}): Promise<string> {
+  const firestore = requireDb()
+  const refDoc = await addDoc(collection(firestore, 'guestbook'), {
+    uid,
+    authorName: (authorName || 'Visitor').slice(0, 100),
+    message: message.trim().slice(0, 500),
+    createdAt: serverTimestamp(),
+  })
+  return refDoc.id
+}
+
+export async function deleteGuestbookEntry(id: string) {
+  const firestore = requireDb()
+  await deleteDoc(doc(firestore, 'guestbook', id))
+}
+
+// ---------- Admin Analytics Summary ----------
+
+export async function fetchAnalyticsSummary(): Promise<AnalyticsSummary> {
+  const firestore = requireDb()
+  const [statsSnap, commentsSnap, guestbookSnap] = await Promise.all([
+    getDocs(collection(firestore, 'postStats')),
+    getDocs(query(collection(firestore, 'comments'), orderBy('createdAt', 'desc'))),
+    getDocs(collection(firestore, 'guestbook')),
+  ])
+
+  let totalViews = 0
+  let totalLikes = 0
+  const topPosts: Array<{ slug: string; views: number; likes: number }> = []
+
+  for (const d of statsSnap.docs) {
+    const data = d.data()
+    const views = (data.views as number) || 0
+    const likes = (data.likes as number) || 0
+    totalViews += views
+    totalLikes += likes
+    topPosts.push({ slug: d.id, views, likes })
+  }
+
+  topPosts.sort((a, b) => b.views - a.views || b.likes - a.likes)
+
+  const recentComments = commentsSnap.docs
+    .slice(0, 10)
+    .map((d) => ({ id: d.id, ...(d.data() as Omit<PostComment, 'id'>) }))
+
+  return {
+    totalViews,
+    totalLikes,
+    totalComments: commentsSnap.docs.length,
+    totalGuestbook: guestbookSnap.docs.length,
+    topPosts: topPosts.slice(0, 10),
+    recentComments,
+  }
 }

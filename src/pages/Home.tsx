@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import ContactSection from '../components/ContactSection'
+import MiniTerminal from '../components/MiniTerminal'
 import ProjectCard from '../components/ProjectCard'
 import { profile } from '../data/profile'
 import { posts } from '../data/posts'
@@ -16,7 +17,11 @@ export default function Home() {
   return (
     <div className="pt-10 sm:pt-20 space-y-14 sm:space-y-20">
       {/* Hero */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div
+          aria-hidden="true"
+          className="hero-grid pointer-events-none absolute -inset-x-6 -inset-y-10 -z-10 no-print"
+        />
         <div className="lg:col-span-8">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent font-medium mb-4">
             {profile.role} @ {profile.company} · {profile.location}
@@ -115,6 +120,8 @@ export default function Home() {
           />
         </div>
       </section>
+
+      <MiniTerminal />
 
       {/* Highlights */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-y border-rule py-8">

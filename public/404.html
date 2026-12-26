@@ -7,7 +7,7 @@
     <script>
       (function () {
         var path = window.location.pathname
-        var known = /^\/(experience|projects|posts|blog|publications|account|admin)(\/|$)/i
+        var known = /^\/(experience|projects|posts|blog|publications|guestbook|account|admin)(\/|$)/i
         if (known.test(path)) {
           var target = '/?p=' + encodeURIComponent(path + window.location.search + window.location.hash)
           window.location.replace(target)
