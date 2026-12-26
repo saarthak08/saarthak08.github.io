@@ -123,6 +123,16 @@
   text-decoration-color: var(--accent);
 }
 
+.hero-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 50%, transparent 100%);
+}
+
 /* Print-friendly Profile / CV view (Cmd+P) */
 @media print {
   @page {

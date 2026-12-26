@@ -170,7 +170,7 @@ export default function App() {
           onOpenPalette={() => setPaletteOpen(true)}
         />
         <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-10">
-          <Suspense fallback={<LoadingState label="Loading page..." className="pt-20" />}>
+          <Suspense fallback={<LoadingState label="Loading page..." fullPage />}>
             {route === 'home' && <Home />}
             {route === 'experience' && <Experience />}
             {route === 'projects' && <Projects />}

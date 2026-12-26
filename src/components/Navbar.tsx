@@ -50,9 +50,13 @@ export default function Navbar({ route, theme, onToggleTheme, onOpenPalette }: N
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
         <a
           href="/"
-          className="font-display text-lg font-bold tracking-tight text-ink hover:text-accent transition-colors"
+          aria-label="Saarthak Gupta — Home"
+          className="inline-flex items-center gap-2 font-mono text-sm sm:text-[15px] font-semibold tracking-tight text-ink hover:text-accent transition-colors"
         >
-          Saarthak Gupta
+          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+          <span>
+            <span className="text-subtle font-normal">~/</span>saarthak08
+          </span>
         </a>
 
         <div className="flex items-center gap-6 h-full">

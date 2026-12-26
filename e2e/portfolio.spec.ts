@@ -4,7 +4,7 @@ test.describe('Portfolio E2E', () => {
   test('renders home hero, contact section, and has no resume link', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Saarthak Gupta' })).toBeVisible()
-    await expect(page.getByText(/Software Engineer II @ Addepar/i)).toBeVisible()
+    await expect(page.getByText(/Software Engineer II @ Addepar/i).first()).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Get in touch' })).toBeVisible()
     await expect(page.getByRole('link', { name: /Resume/i })).toHaveCount(0)
   })

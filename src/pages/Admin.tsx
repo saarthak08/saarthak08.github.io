@@ -142,7 +142,7 @@ export default function Admin() {
   }
 
   if (!authReady) {
-    return <LoadingState label="Checking session..." className="pt-20" />
+    return <LoadingState label="Checking session..." fullPage />
   }
 
   if (!user) {
