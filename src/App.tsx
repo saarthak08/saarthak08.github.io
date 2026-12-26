@@ -14,6 +14,7 @@ const Experience = lazy(() => import('./pages/Experience'))
 const Projects = lazy(() => import('./pages/Projects'))
 const Posts = lazy(() => import('./pages/Posts'))
 const Publications = lazy(() => import('./pages/Publications'))
+const Guestbook = lazy(() => import('./pages/Guestbook'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Account = lazy(() => import('./pages/Account'))
 
@@ -42,6 +43,10 @@ const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
     title: 'Research & Awards — Saarthak Gupta',
     description: 'Peer-reviewed publications, honors, and certifications of Saarthak Gupta.',
   },
+  guestbook: {
+    title: 'Guestbook — Saarthak Gupta',
+    description: 'Leave a note, shoutout, or endorsement in Saarthak Gupta’s guestbook.',
+  },
   admin: {
     title: 'Admin — Saarthak Gupta',
     description: 'Site administration dashboard.',
@@ -53,7 +58,7 @@ const ROUTE_META: Record<RouteId, { title: string; description: string }> = {
 }
 
 const INTERNAL_ROUTE_PATTERN =
-  /^\/(experience|projects|posts|blog|publications|account|admin)(\/|$)/i
+  /^\/(experience|projects|posts|blog|publications|guestbook|account|admin)(\/|$)/i
 
 export default function App() {
   const { t } = useTranslation()
@@ -171,6 +176,7 @@ export default function App() {
             {route === 'projects' && <Projects />}
             {route === 'posts' && <Posts activeSlug={slug} />}
             {route === 'publications' && <Publications />}
+            {route === 'guestbook' && <Guestbook />}
             {route === 'admin' && <Admin />}
             {route === 'account' && <Account />}
           </Suspense>

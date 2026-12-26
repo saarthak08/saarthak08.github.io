@@ -76,4 +76,11 @@ test.describe('Portfolio E2E', () => {
     await expect(page).toHaveURL(/\/posts\/feature-flags-in-spring-boot-using-aop$/)
     await expect(page.getByRole('link', { name: /All posts/i })).toBeVisible()
   })
+
+  test('navigates to guestbook page', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Guestbook', exact: true }).click()
+    await expect(page).toHaveURL(/\/guestbook$/)
+    await expect(page.getByRole('heading', { name: 'Guestbook', level: 1 })).toBeVisible()
+  })
 })

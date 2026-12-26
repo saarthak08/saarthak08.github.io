@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { LoadingState, Spinner } from '../components/Loader'
+import MermaidDiagram from '../components/MermaidDiagram'
 import type { Post, PostComment, PostStats } from '../types'
 import { posts as staticPosts } from '../data/posts'
 import { profile } from '../data/profile'
@@ -499,7 +500,25 @@ export default function Posts({ activeSlug = null }: PostsProps) {
                     </button>
                     {expandedSlug === post.slug && (
                       <div className="rounded-lg border border-rule bg-page p-5 sm:p-6 text-sm sm:text-[15px] leading-relaxed text-ink space-y-3 max-w-3xl">
-                        <Markdown>{post.body}</Markdown>
+                        <Markdown
+                          components={{
+                            code({ className, children, ...props }) {
+                              const match = /language-(\w+)/.exec(className || '')
+                              if (match && match[1] === 'mermaid') {
+                                return (
+                                  <MermaidDiagram chart={String(children).replace(/\n$/, '')} />
+                                )
+                              }
+                              return (
+                                <code className={className} {...props}>
+                                  {children}
+                                </code>
+                              )
+                            },
+                          }}
+                        >
+                          {post.body}
+                        </Markdown>
                       </div>
                     )}
                   </div>

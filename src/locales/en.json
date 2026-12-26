@@ -5,6 +5,7 @@
     "projects": "Projects",
     "posts": "Posts",
     "publications": "Research",
+    "guestbook": "Guestbook",
     "account": "Account",
     "signIn": "Sign in",
     "skipToContent": "Skip to content",
@@ -122,5 +123,17 @@
     "title": "Something went wrong",
     "subtitle": "An unexpected error occurred while rendering this page.",
     "reload": "Reload page"
+  },
+  "guestbook": {
+    "eyebrow": "Community",
+    "title": "Guestbook",
+    "subtitle": "Worked together, read a post, or tried one of my apps? Leave a short note or shoutout.",
+    "signInPrompt": "Sign in with a verified email to sign the guestbook.",
+    "verifyPrompt": "Please verify your email to leave a note.",
+    "placeholder": "Say hello or leave an endorsement...",
+    "submit": "Sign guestbook",
+    "empty": "No entries yet — be the first to sign!",
+    "delete": "Delete entry",
+    "notConfigured": "Guestbook is unavailable because Firebase is not configured."
   }
 }

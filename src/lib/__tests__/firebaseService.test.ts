@@ -30,13 +30,17 @@ vi.mock('firebase/firestore', () => ({
 
 import {
   addComment,
+  addGuestbookEntry,
   deleteComment,
   deleteContactMessage,
+  deleteGuestbookEntry,
   deleteNote,
   deletePost,
   fetchAllPostsAdmin,
+  fetchAnalyticsSummary,
   fetchComments,
   fetchContactMessages,
+  fetchGuestbookEntries,
   fetchNotes,
   fetchPostStats,
   fetchPublishedPosts,
@@ -150,5 +154,40 @@ describe('firebaseService', () => {
     })
     await deleteComment('c1')
     expect(mockDeleteDoc).toHaveBeenCalledWith('comments/c1')
+  })
+
+  it('manages guestbook entries and aggregates analytics summary', async () => {
+    mockGetDocs.mockResolvedValueOnce({
+      docs: [{ id: 'g1', data: () => ({ uid: 'u1', authorName: 'Alice', message: 'Hi!' }) }],
+    })
+    expect(await fetchGuestbookEntries()).toHaveLength(1)
+    expect(await addGuestbookEntry({ uid: 'u1', authorName: 'Alice', message: 'Hey!' })).toBe(
+      'new-id',
+    )
+    await deleteGuestbookEntry('g1')
+    expect(mockDeleteDoc).toHaveBeenCalledWith('guestbook/g1')
+
+    mockGetDocs
+      .mockResolvedValueOnce({
+        docs: [{ id: 'slug-1', data: () => ({ views: 10, likes: 2 }) }],
+      })
+      .mockResolvedValueOnce({
+        docs: [
+          {
+            id: 'c1',
+            data: () => ({ slug: 'slug-1', uid: 'u1', authorName: 'Alice', text: 'Great!' }),
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        docs: [{ id: 'g1', data: () => ({}) }],
+      })
+
+    const summary = await fetchAnalyticsSummary()
+    expect(summary.totalViews).toBe(10)
+    expect(summary.totalLikes).toBe(2)
+    expect(summary.totalComments).toBe(1)
+    expect(summary.totalGuestbook).toBe(1)
+    expect(summary.topPosts[0].slug).toBe('slug-1')
   })
 })

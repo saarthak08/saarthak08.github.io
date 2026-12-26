@@ -18,6 +18,7 @@ const NAV_ITEMS: { id: RouteId; key: string; href: string }[] = [
   { id: 'projects', key: 'nav.projects', href: '/projects' },
   { id: 'posts', key: 'nav.posts', href: '/posts' },
   { id: 'publications', key: 'nav.publications', href: '/publications' },
+  { id: 'guestbook', key: 'nav.guestbook', href: '/guestbook' },
 ]
 
 export default function Navbar({ route, theme, onToggleTheme, onOpenPalette }: NavbarProps) {

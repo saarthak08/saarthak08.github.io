@@ -1,15 +1,23 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import Markdown from 'react-markdown'
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
-import { LogIn, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import { BarChart3, LogIn, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
 import { LoadingState, Spinner } from '../components/Loader'
-import type { ContactMessage, NoteFormData, Post, PostFormData, PrivateNote } from '../types'
+import type {
+  AnalyticsSummary,
+  ContactMessage,
+  NoteFormData,
+  Post,
+  PostFormData,
+  PrivateNote,
+} from '../types'
 import { ADMIN_EMAIL, auth, googleProvider, isFirebaseConfigured } from '../lib/firebase'
 import {
   deleteContactMessage,
   deleteNote,
   deletePost,
   fetchAllPostsAdmin,
+  fetchAnalyticsSummary,
   fetchContactMessages,
   fetchNotes,
   saveNote,
@@ -41,7 +49,8 @@ export default function Admin() {
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured)
   const [signingIn, setSigningIn] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
-  const [tab, setTab] = useState<'posts' | 'notes' | 'messages'>('posts')
+  const [tab, setTab] = useState<'analytics' | 'posts' | 'notes' | 'messages'>('posts')
+  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null)
   const [posts, setPosts] = useState<Post[]>([])
   const [messages, setMessages] = useState<ContactMessage[]>([])
   const [notes, setNotes] = useState<PrivateNote[]>([])
@@ -69,14 +78,16 @@ export default function Admin() {
   const loadData = async () => {
     setLoadingData(true)
     try {
-      const [allPosts, allMessages, allNotes] = await Promise.all([
+      const [allPosts, allMessages, allNotes, summary] = await Promise.all([
         fetchAllPostsAdmin(),
         fetchContactMessages(),
         fetchNotes(),
+        fetchAnalyticsSummary(),
       ])
       setPosts(allPosts)
       setMessages(allMessages)
       setNotes(allNotes)
+      setAnalytics(summary)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load dashboard data.')
     } finally {
@@ -87,12 +98,18 @@ export default function Admin() {
   useEffect(() => {
     if (!isAdmin) return
     let active = true
-    Promise.all([fetchAllPostsAdmin(), fetchContactMessages(), fetchNotes()])
-      .then(([allPosts, allMessages, allNotes]) => {
+    Promise.all([
+      fetchAllPostsAdmin(),
+      fetchContactMessages(),
+      fetchNotes(),
+      fetchAnalyticsSummary(),
+    ])
+      .then(([allPosts, allMessages, allNotes, summary]) => {
         if (!active) return
         setPosts(allPosts)
         setMessages(allMessages)
         setNotes(allNotes)
+        setAnalytics(summary)
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Could not load dashboard data.')
@@ -309,6 +326,7 @@ export default function Admin() {
 
       <div className="flex flex-wrap gap-2 border-b border-rule pb-4">
         {[
+          { id: 'analytics' as const, label: 'Analytics' },
           { id: 'posts' as const, label: `Posts (${posts.length})` },
           { id: 'notes' as const, label: `Private Notes (${notes.length})` },
           { id: 'messages' as const, label: `Messages (${messages.length})` },
@@ -331,6 +349,72 @@ export default function Admin() {
       {loadingData && <LoadingState label="Loading dashboard data..." className="py-1" />}
       {feedback && <p className="text-sm text-accent font-medium">{feedback}</p>}
       {error && <p className="text-sm text-red-500">{error}</p>}
+
+      {tab === 'analytics' && (
+        <div className="space-y-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { label: 'Total Views', value: analytics?.totalViews ?? 0 },
+              { label: 'Total Likes', value: analytics?.totalLikes ?? 0 },
+              { label: 'Comments', value: analytics?.totalComments ?? 0 },
+              { label: 'Guestbook', value: analytics?.totalGuestbook ?? 0 },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-xl border border-rule bg-surface/60 p-5 space-y-1"
+              >
+                <div className="flex items-center justify-between text-xs font-mono text-subtle">
+                  <span>{stat.label}</span>
+                  <BarChart3 className="w-3.5 h-3.5 text-accent" />
+                </div>
+                <div className="font-display text-3xl font-bold text-ink">{stat.value}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-xl border border-rule bg-surface/60 p-5 space-y-3">
+              <h2 className="font-display text-lg font-semibold text-ink">Top Posts</h2>
+              {!analytics || analytics.topPosts.length === 0 ? (
+                <p className="text-sm text-muted">No post stats recorded yet.</p>
+              ) : (
+                <div className="divide-y divide-[var(--rule)]">
+                  {analytics.topPosts.map((item) => (
+                    <div
+                      key={item.slug}
+                      className="py-2.5 flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="font-mono text-xs text-ink truncate">{item.slug}</span>
+                      <span className="font-mono text-xs text-subtle shrink-0">
+                        {item.views} views · {item.likes} likes
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-rule bg-surface/60 p-5 space-y-3">
+              <h2 className="font-display text-lg font-semibold text-ink">Recent Comments</h2>
+              {!analytics || analytics.recentComments.length === 0 ? (
+                <p className="text-sm text-muted">No comments yet.</p>
+              ) : (
+                <div className="divide-y divide-[var(--rule)]">
+                  {analytics.recentComments.map((c) => (
+                    <div key={c.id} className="py-2.5 space-y-0.5 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-ink">{c.authorName}</span>
+                        <span className="font-mono text-[11px] text-subtle truncate">{c.slug}</span>
+                      </div>
+                      <p className="text-xs text-muted line-clamp-2">{c.text}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {tab === 'posts' && (
         <div className="space-y-8">
